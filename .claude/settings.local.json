@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(claude mcp:*)",
+      "Bash(git -C \"v:/02. Desenvolvimento/Projetos - Dev/portal_netzer_finance\" log --oneline -5)",
+      "Bash(git -C \"v:/02. Desenvolvimento/Projetos - Dev/portal_netzer_finance\" show --name-only --pretty=\"\" 5c1bd3c)",
+      "Bash(git -C 'v:/02. Desenvolvimento/Projetos - Dev/portal_netzer_finance' show 5c1bd3c:README.md)",
+      "Bash(git -C \"v:/02. Desenvolvimento/Projetos - Dev/portal_netzer_finance\" status --short)",
+      "mcp__stitch__list_projects",
+      "mcp__stitch__list_screens",
+      "Bash(pnpm --version)",
+      "Bash(pnpx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias \"@/*\" --use-pnpm --turbopack)",
+      "Bash(mv README.md README_old.md)",
+      "Bash(mv .mcp.json .mcp.json.bak)",
+      "Bash(mkdir -p /tmp/netzer_bak)",
+      "Bash(mv README.md .mcp.json docs .gitignore .git .claude /tmp/netzer_bak/)",
+      "Bash(pnpm add:*)",
+      "Bash(pnpm approve-builds:*)"
+    ]
+  }
+}
