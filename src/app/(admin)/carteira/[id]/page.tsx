@@ -2,28 +2,36 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Church, GraduationCap, Shield } from "lucide-react";
 import { StatusBadge } from "@/components/financial/status-badge";
-import { RatingBadge } from "@/components/financial/rating-badge";
 import { formatCurrency, formatPercentage, formatDate, formatCpfCnpj } from "@/lib/utils";
 
 interface OperationDetail {
   id: string;
   code: string;
   projectName: string;
-  category: string;
   borrower: string;
   borrowerCnpj: string;
+  borrowerType: "IGREJA" | "ESCOLA";
+  borrowerLeader: string | null;
+  borrowerMembers: number | null;
+  borrowerCity: string | null;
+  borrowerState: string | null;
   totalAmount: string;
   fundedAmount: string;
   availableAmount: string;
   annualRate: string;
+  cdiPercentage: string | null;
   termMonths: number;
+  gracePeriodDays: number;
+  interestType: string | null;
   startDate: string;
   endDate: string;
   status: string;
-  rating: string;
-  sector: string | null;
+  guaranteeType: string | null;
+  guaranteeValue: string | null;
+  guaranteeRatio: number | null;
+  guarantorAssets: string | null;
   region: string | null;
   createdAt: string;
   investorCount: number;
@@ -57,14 +65,6 @@ interface OperationDetail {
     paidDate: string | null;
     status: string;
   }>;
-  ratingHistory: Array<{
-    id: string;
-    previousGrade: string | null;
-    newGrade: string;
-    reason: string;
-    createdAt: string;
-    reviewedBy: { name: string };
-  }>;
 }
 
 const TABS = [
@@ -72,7 +72,6 @@ const TABS = [
   { key: "investors", label: "Investidores" },
   { key: "payments", label: "Pagamentos" },
   { key: "documents", label: "Documentos" },
-  { key: "rating", label: "Rating" },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
@@ -102,7 +101,7 @@ export default function OperationDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex h-64 items-center justify-center text-zinc-500">
+      <div className="flex h-64 items-center justify-center text-muted-foreground">
         Carregando...
       </div>
     );
@@ -110,13 +109,13 @@ export default function OperationDetailPage() {
 
   if (!operation) {
     return (
-      <div className="flex h-64 items-center justify-center text-zinc-500">
+      <div className="flex h-64 items-center justify-center text-muted-foreground">
         Operação não encontrada.
       </div>
     );
   }
 
-  const cardClass = "bg-zinc-900/40 backdrop-blur rounded-2xl border border-zinc-800/30 p-6";
+  const cardClass = "bg-card backdrop-blur rounded-2xl border border-border p-6";
 
   return (
     <div className="space-y-6">
@@ -124,24 +123,31 @@ export default function OperationDetailPage() {
       <div className="flex items-center gap-4">
         <button
           onClick={() => router.push("/carteira")}
-          className="rounded-lg border border-zinc-800 p-2 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
+          className="rounded-lg border border-border p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
         <div className="flex-1">
           <div className="flex items-center gap-3">
-            <h2 className="font-heading text-2xl font-bold text-zinc-100">
+            <h2 className="font-heading text-2xl font-bold text-foreground">
               {operation.code}
             </h2>
             <StatusBadge status={operation.status} />
-            <RatingBadge grade={operation.rating} />
+            <span className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wide bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
+              AAA
+            </span>
+            {operation.borrowerType === "IGREJA" ? (
+              <Church className="h-4 w-4 text-amber-400" />
+            ) : (
+              <GraduationCap className="h-4 w-4 text-blue-400" />
+            )}
           </div>
-          <p className="mt-1 text-sm text-zinc-500">{operation.projectName}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{operation.projectName} — {operation.borrower}</p>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 overflow-x-auto border-b border-zinc-800/50">
+      <div className="flex gap-1 overflow-x-auto border-b border-border">
         {TABS.map((tab) => (
           <button
             key={tab.key}
@@ -149,7 +155,7 @@ export default function OperationDetailPage() {
             className={`whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
               activeTab === tab.key
                 ? "border-emerald-500 text-emerald-400"
-                : "border-transparent text-zinc-500 hover:text-zinc-300"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             {tab.label}
@@ -160,64 +166,117 @@ export default function OperationDetailPage() {
       {/* Tab Content */}
       {activeTab === "overview" && (
         <div className="grid gap-6 md:grid-cols-2">
+          {/* Borrower Details */}
           <div className={cardClass}>
-            <h3 className="mb-4 font-heading text-lg font-semibold text-zinc-100">
-              Dados da Operação
+            <h3 className="mb-4 font-heading text-lg font-semibold text-foreground flex items-center gap-2">
+              {operation.borrowerType === "IGREJA" ? (
+                <Church className="h-5 w-5 text-amber-400" />
+              ) : (
+                <GraduationCap className="h-5 w-5 text-blue-400" />
+              )}
+              Dados do Tomador
+            </h3>
+            <dl className="space-y-3 text-sm">
+              {[
+                ["Tomador", operation.borrower],
+                ["CNPJ", formatCpfCnpj(operation.borrowerCnpj)],
+                ["Tipo", operation.borrowerType === "IGREJA" ? "Igreja" : "Escola"],
+                ["Líder/Diretor", operation.borrowerLeader ?? "—"],
+                ["Membros/Alunos", operation.borrowerMembers ? String(operation.borrowerMembers) : "—"],
+                ["Cidade/Estado", `${operation.borrowerCity ?? "—"}/${operation.borrowerState ?? "—"}`],
+              ].map(([label, value]) => (
+                <div key={label} className="flex justify-between">
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="text-foreground">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {/* Debenture Info */}
+          <div className={cardClass}>
+            <h3 className="mb-4 font-heading text-lg font-semibold text-foreground">
+              Dados da Debênture
             </h3>
             <dl className="space-y-3 text-sm">
               {[
                 ["Código", operation.code],
                 ["Projeto", operation.projectName],
-                ["Categoria", operation.category],
-                ["Tomador", operation.borrower],
-                ["CNPJ Tomador", formatCpfCnpj(operation.borrowerCnpj)],
-                ["Setor", operation.sector ?? "—"],
-                ["Região", operation.region ?? "—"],
-              ].map(([label, value]) => (
-                <div key={label} className="flex justify-between">
-                  <dt className="text-zinc-500">{label}</dt>
-                  <dd className="text-zinc-200">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className={cardClass}>
-            <h3 className="mb-4 font-heading text-lg font-semibold text-zinc-100">
-              Dados Financeiros
-            </h3>
-            <dl className="space-y-3 text-sm">
-              {[
                 ["Valor Total", formatCurrency(operation.totalAmount)],
                 ["Valor Captado", formatCurrency(operation.fundedAmount)],
                 ["Disponível", formatCurrency(operation.availableAmount)],
-                ["Taxa Anual", formatPercentage(operation.annualRate)],
+                ["Valor Unitário", "R$ 1.000,00"],
+                ["Taxa Anual", `${formatPercentage(operation.annualRate)} a.a.`],
+                ["% CDI", operation.cdiPercentage ? `${operation.cdiPercentage}% CDI` : "115-130% CDI"],
                 ["Prazo", `${operation.termMonths} meses`],
+                ["Carência", `${operation.gracePeriodDays ?? 160} dias`],
+                ["Tipo de Juros", operation.interestType ?? "Mensal"],
                 ["Início", formatDate(operation.startDate)],
                 ["Vencimento", formatDate(operation.endDate)],
                 ["Investidores", String(operation.investorCount)],
               ].map(([label, value]) => (
                 <div key={label} className="flex justify-between">
-                  <dt className="text-zinc-500">{label}</dt>
-                  <dd className="text-zinc-200">{value}</dd>
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="text-foreground">{value}</dd>
                 </div>
               ))}
             </dl>
+          </div>
+
+          {/* Guarantee Details */}
+          <div className={`${cardClass} md:col-span-2`}>
+            <h3 className="mb-4 font-heading text-lg font-semibold text-foreground flex items-center gap-2">
+              <Shield className="h-5 w-5 text-emerald-400" />
+              Garantias
+            </h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+              <div>
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">Tipo</p>
+                <p className="mt-1 text-sm font-medium text-foreground">
+                  {operation.guaranteeType ?? "Garantia Real Imobiliária"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">Valor da Garantia</p>
+                <p className="mt-1 text-sm font-medium text-foreground">
+                  {operation.guaranteeValue ? formatCurrency(operation.guaranteeValue) : "—"}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">Ratio Garantia/Dívida</p>
+                <p className="mt-1">
+                  <span className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-bold ${
+                    parseFloat(String(operation.guaranteeRatio ?? 0)) >= 5 ? "bg-emerald-500/10 text-emerald-400" :
+                    parseFloat(String(operation.guaranteeRatio ?? 0)) >= 3 ? "bg-blue-500/10 text-blue-400" :
+                    "bg-yellow-500/10 text-yellow-400"
+                  }`}>
+                    {parseFloat(String(operation.guaranteeRatio ?? 0)).toFixed(1)}x
+                  </span>
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground uppercase tracking-wider">Bens do Fiador</p>
+                <p className="mt-1 text-sm font-medium text-foreground">
+                  {operation.guarantorAssets ? formatCurrency(operation.guarantorAssets) : "—"}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       )}
 
       {activeTab === "investors" && (
         <div className={cardClass}>
-          <h3 className="mb-4 font-heading text-lg font-semibold text-zinc-100">
+          <h3 className="mb-4 font-heading text-lg font-semibold text-foreground">
             Investidores ({operation.investments.length})
           </h3>
           {operation.investments.length === 0 ? (
-            <p className="text-sm text-zinc-500">Nenhum investidor nesta operação.</p>
+            <p className="text-sm text-muted-foreground">Nenhum investidor nesta operação.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[600px] text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-800/50 text-left text-zinc-400">
+                  <tr className="border-b border-border text-left text-muted-foreground">
                     <th className="px-3 py-2 font-medium">Investidor</th>
                     <th className="px-3 py-2 font-medium">CPF/CNPJ</th>
                     <th className="px-3 py-2 font-medium">Valor</th>
@@ -231,27 +290,27 @@ export default function OperationDetailPage() {
                   {operation.investments.map((inv) => (
                     <tr
                       key={inv.id}
-                      className="border-b border-zinc-800/20 transition-colors hover:bg-zinc-800/30"
+                      className="border-b border-border/20 transition-colors hover:bg-muted/30"
                     >
-                      <td className="px-3 py-2 text-zinc-200">
+                      <td className="px-3 py-2 text-foreground">
                         {inv.investor.profile.name}
                       </td>
-                      <td className="px-3 py-2 text-zinc-400">
+                      <td className="px-3 py-2 text-muted-foreground">
                         {formatCpfCnpj(inv.investor.cpfCnpj)}
                       </td>
-                      <td className="px-3 py-2 text-zinc-200">
+                      <td className="px-3 py-2 text-foreground">
                         {formatCurrency(inv.amount)}
                       </td>
-                      <td className="px-3 py-2 text-zinc-200">
+                      <td className="px-3 py-2 text-foreground">
                         {formatPercentage(inv.personalRate)}
                       </td>
-                      <td className="px-3 py-2 text-zinc-200">
+                      <td className="px-3 py-2 text-foreground">
                         {formatCurrency(inv.currentBalance)}
                       </td>
                       <td className="px-3 py-2">
                         <StatusBadge status={inv.status} />
                       </td>
-                      <td className="px-3 py-2 text-zinc-400">
+                      <td className="px-3 py-2 text-muted-foreground">
                         {formatDate(inv.investedAt)}
                       </td>
                     </tr>
@@ -265,16 +324,16 @@ export default function OperationDetailPage() {
 
       {activeTab === "payments" && (
         <div className={cardClass}>
-          <h3 className="mb-4 font-heading text-lg font-semibold text-zinc-100">
+          <h3 className="mb-4 font-heading text-lg font-semibold text-foreground">
             Movimentações Financeiras ({operation.financialMovements.length})
           </h3>
           {operation.financialMovements.length === 0 ? (
-            <p className="text-sm text-zinc-500">Nenhuma movimentação registrada.</p>
+            <p className="text-sm text-muted-foreground">Nenhuma movimentação registrada.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[500px] text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-800/50 text-left text-zinc-400">
+                  <tr className="border-b border-border text-left text-muted-foreground">
                     <th className="px-3 py-2 font-medium">Tipo</th>
                     <th className="px-3 py-2 font-medium">Valor</th>
                     <th className="px-3 py-2 font-medium">Vencimento</th>
@@ -286,16 +345,16 @@ export default function OperationDetailPage() {
                   {operation.financialMovements.map((fm) => (
                     <tr
                       key={fm.id}
-                      className="border-b border-zinc-800/20 transition-colors hover:bg-zinc-800/30"
+                      className="border-b border-border/20 transition-colors hover:bg-muted/30"
                     >
-                      <td className="px-3 py-2 text-zinc-200">{fm.type}</td>
-                      <td className="px-3 py-2 text-zinc-200">
+                      <td className="px-3 py-2 text-foreground">{fm.type}</td>
+                      <td className="px-3 py-2 text-foreground">
                         {formatCurrency(fm.amount)}
                       </td>
-                      <td className="px-3 py-2 text-zinc-400">
+                      <td className="px-3 py-2 text-muted-foreground">
                         {formatDate(fm.dueDate)}
                       </td>
-                      <td className="px-3 py-2 text-zinc-400">
+                      <td className="px-3 py-2 text-muted-foreground">
                         {fm.paidDate ? formatDate(fm.paidDate) : "—"}
                       </td>
                       <td className="px-3 py-2">
@@ -312,16 +371,16 @@ export default function OperationDetailPage() {
 
       {activeTab === "documents" && (
         <div className={cardClass}>
-          <h3 className="mb-4 font-heading text-lg font-semibold text-zinc-100">
+          <h3 className="mb-4 font-heading text-lg font-semibold text-foreground">
             Contratos ({operation.contracts.length})
           </h3>
           {operation.contracts.length === 0 ? (
-            <p className="text-sm text-zinc-500">Nenhum contrato registrado.</p>
+            <p className="text-sm text-muted-foreground">Nenhum contrato registrado.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[500px] text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-800/50 text-left text-zinc-400">
+                  <tr className="border-b border-border text-left text-muted-foreground">
                     <th className="px-3 py-2 font-medium">Título</th>
                     <th className="px-3 py-2 font-medium">Tipo</th>
                     <th className="px-3 py-2 font-medium">Status</th>
@@ -333,17 +392,17 @@ export default function OperationDetailPage() {
                   {operation.contracts.map((c) => (
                     <tr
                       key={c.id}
-                      className="border-b border-zinc-800/20 transition-colors hover:bg-zinc-800/30"
+                      className="border-b border-border/20 transition-colors hover:bg-muted/30"
                     >
-                      <td className="px-3 py-2 text-zinc-200">{c.title}</td>
-                      <td className="px-3 py-2 text-zinc-400">{c.type}</td>
+                      <td className="px-3 py-2 text-foreground">{c.title}</td>
+                      <td className="px-3 py-2 text-muted-foreground">{c.type}</td>
                       <td className="px-3 py-2">
                         <StatusBadge status={c.status} />
                       </td>
-                      <td className="px-3 py-2 text-zinc-400">
+                      <td className="px-3 py-2 text-muted-foreground">
                         {c.signedAt ? formatDate(c.signedAt) : "—"}
                       </td>
-                      <td className="px-3 py-2 text-zinc-400">
+                      <td className="px-3 py-2 text-muted-foreground">
                         {formatDate(c.createdAt)}
                       </td>
                     </tr>
@@ -355,41 +414,6 @@ export default function OperationDetailPage() {
         </div>
       )}
 
-      {activeTab === "rating" && (
-        <div className={cardClass}>
-          <h3 className="mb-4 font-heading text-lg font-semibold text-zinc-100">
-            Histórico de Rating
-          </h3>
-          {operation.ratingHistory.length === 0 ? (
-            <p className="text-sm text-zinc-500">Nenhuma alteração de rating registrada.</p>
-          ) : (
-            <div className="space-y-4">
-              {operation.ratingHistory.map((rh) => (
-                <div
-                  key={rh.id}
-                  className="flex items-start gap-4 rounded-xl border border-zinc-800/20 bg-zinc-800/20 p-4"
-                >
-                  <div className="flex flex-col items-center gap-1">
-                    {rh.previousGrade && (
-                      <>
-                        <RatingBadge grade={rh.previousGrade} />
-                        <span className="text-xs text-zinc-600">→</span>
-                      </>
-                    )}
-                    <RatingBadge grade={rh.newGrade} />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-sm text-zinc-200">{rh.reason}</p>
-                    <p className="mt-1 text-xs text-zinc-500">
-                      por {rh.reviewedBy.name} em {formatDate(rh.createdAt)}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }

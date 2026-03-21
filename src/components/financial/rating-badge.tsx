@@ -9,7 +9,7 @@ const gradeStyles: Record<string, string> = {
   B: "bg-red-500/15 text-red-400 border-red-500/20",
 };
 
-const fallbackStyle = "bg-zinc-500/15 text-zinc-400 border-zinc-500/20";
+const fallbackStyle = "bg-muted text-muted-foreground border-border";
 
 interface RatingBadgeProps {
   grade: string;

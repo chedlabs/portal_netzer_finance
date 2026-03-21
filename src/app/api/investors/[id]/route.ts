@@ -22,10 +22,12 @@ export async function GET(_request: NextRequest, context: RouteContext) {
                 id: true,
                 code: true,
                 projectName: true,
-                category: true,
                 status: true,
                 rating: true,
                 annualRate: true,
+                guaranteeType: true,
+                guaranteeRatio: true,
+                borrower: { select: { name: true, type: true, state: true } },
               },
             },
           },
@@ -51,6 +53,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
         operation: {
           ...inv.operation,
           annualRate: inv.operation.annualRate.toString(),
+          guaranteeRatio: inv.operation.guaranteeRatio?.toString() ?? null,
         },
       })),
     });

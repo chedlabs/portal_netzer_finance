@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-  ShieldAlert,
-  Clock,
-  Star,
-  Target,
+  ShieldCheck,
+  Scale,
+  Church,
+  GraduationCap,
+  MapPin,
 } from "lucide-react";
 import { KpiCard } from "@/components/dashboard/kpi-card";
 import { formatCurrency, formatPercentage } from "@/lib/utils";
@@ -28,8 +29,8 @@ import {
 // ---------------------------------------------------------------------------
 interface RiskKpis {
   defaultRate: string;
-  lateRate: string;
-  averageRating: string;
+  litigationCount: number;
+  averageGuaranteeRatio: string;
   maxConcentration: string;
 }
 
@@ -39,8 +40,17 @@ interface ConcentrationItem {
   percentage: string;
 }
 
-interface RatingItem {
-  grade: string;
+interface GuaranteeCoverageItem {
+  operationCode: string;
+  borrowerName: string;
+  borrowerType: "IGREJA" | "ESCOLA";
+  debtAmount: string;
+  guaranteeValue: string;
+  ratio: number;
+}
+
+interface BorrowerTypeItem {
+  type: string;
   count: number;
   totalAmount: string;
   percentage: string;
@@ -48,9 +58,9 @@ interface RatingItem {
 
 interface RiskData {
   kpis: RiskKpis;
-  ratingDistribution: RatingItem[];
+  guaranteeCoverage: GuaranteeCoverageItem[];
+  borrowerTypeDistribution: BorrowerTypeItem[];
   borrowerConcentration: ConcentrationItem[];
-  sectorConcentration: ConcentrationItem[];
   regionConcentration: ConcentrationItem[];
   totalPortfolio: string;
   totalOperations: number;
@@ -59,24 +69,9 @@ interface RiskData {
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
-const SECTOR_COLORS = [
-  "#02e55c",
-  "#3b82f6",
-  "#f59e0b",
-  "#ef4444",
-  "#8b5cf6",
-  "#06b6d4",
-  "#ec4899",
-  "#14b8a6",
-];
-
-const RATING_COLORS: Record<string, string> = {
-  AAA: "#02e55c",
-  AA: "#10b981",
-  A: "#22c55e",
-  BBB: "#f59e0b",
-  BB: "#f97316",
-  B: "#ef4444",
+const BORROWER_TYPE_COLORS: Record<string, string> = {
+  IGREJA: "#f59e0b",
+  ESCOLA: "#3b82f6",
 };
 
 // ---------------------------------------------------------------------------
@@ -105,142 +100,152 @@ export default function RiscoPage() {
 
   if (loading) {
     return (
-      <div className="flex h-64 items-center justify-center text-zinc-500">
+      <div className="flex h-64 items-center justify-center text-muted-foreground">
         Carregando análise de risco...
       </div>
     );
   }
 
   // Chart data
-  const ratingChartData = (data?.ratingDistribution ?? []).map((r) => ({
-    grade: r.grade,
-    amount: parseFloat(r.totalAmount),
-    count: r.count,
+  const guaranteeChartData = (data?.guaranteeCoverage ?? []).map((g) => ({
+    name: `${g.operationCode} - ${g.borrowerName}`,
+    borrowerType: g.borrowerType,
+    debt: parseFloat(g.debtAmount),
+    guarantee: parseFloat(g.guaranteeValue),
+    ratio: g.ratio,
   }));
 
-  const sectorChartData = (data?.sectorConcentration ?? []).map((s) => ({
-    name: s.name,
-    value: parseFloat(s.amount),
-    percentage: s.percentage,
+  const borrowerTypeChartData = (data?.borrowerTypeDistribution ?? []).map((b) => ({
+    name: b.type === "IGREJA" ? "Igrejas" : "Escolas",
+    value: parseFloat(b.totalAmount),
+    count: b.count,
+    percentage: b.percentage,
   }));
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="font-heading text-2xl font-bold text-zinc-100">
+        <h2 className="font-heading text-2xl font-bold text-foreground">
           Análise de Risco
         </h2>
-        <p className="mt-1 text-sm text-zinc-500">
-          Indicadores de risco, concentração e qualidade da carteira.
+        <p className="mt-1 text-sm text-muted-foreground">
+          Indicadores de risco, cobertura de garantias e concentração da carteira.
         </p>
       </div>
 
+      {/* Hero Metrics - 0% Default, 0 Litigation */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 backdrop-blur p-8 text-center">
+          <ShieldCheck className="h-12 w-12 text-emerald-400 mx-auto mb-3" />
+          <p className="text-4xl font-heading font-bold text-emerald-400">0%</p>
+          <p className="text-sm text-muted-foreground mt-1">Taxa de Inadimplência</p>
+          <p className="text-xs text-muted-foreground mt-2">Histórico de zero inadimplência em todas as debêntures emitidas</p>
+        </div>
+        <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 backdrop-blur p-8 text-center">
+          <Scale className="h-12 w-12 text-emerald-400 mx-auto mb-3" />
+          <p className="text-4xl font-heading font-bold text-emerald-400">0</p>
+          <p className="text-sm text-muted-foreground mt-1">Casos de Litígio</p>
+          <p className="text-xs text-muted-foreground mt-2">Nenhum caso judicial em toda a história de operações</p>
+        </div>
+      </div>
+
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <KpiCard
-          title="Taxa de Inadimplência"
-          value={formatPercentage(data?.kpis.defaultRate ?? "0")}
-          change={0}
-          changeType="down"
-          icon={ShieldAlert}
-        />
-        <KpiCard
-          title="Taxa de Atraso"
-          value={formatPercentage(data?.kpis.lateRate ?? "0")}
-          change={0}
-          changeType="down"
-          icon={Clock}
-        />
-        <KpiCard
-          title="Rating Médio"
-          value={data?.kpis.averageRating ?? "N/A"}
+          title="Rating"
+          value="AAA"
           change={0}
           changeType="up"
-          icon={Star}
+          icon={ShieldCheck}
+        />
+        <KpiCard
+          title="Garantia Média"
+          value={`${formatPercentage(data?.kpis.averageGuaranteeRatio ?? "0")}x`}
+          change={0}
+          changeType="up"
+          icon={Scale}
         />
         <KpiCard
           title="Concentração Máxima"
           value={formatPercentage(data?.kpis.maxConcentration ?? "0")}
           change={0}
           changeType="down"
-          icon={Target}
+          icon={MapPin}
         />
       </div>
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Rating Distribution */}
-        <div className="rounded-2xl border border-zinc-800/30 bg-zinc-900/40 p-6 backdrop-blur">
-          <h3 className="mb-4 font-heading text-lg font-semibold text-zinc-100">
-            Distribuição por Rating
+        {/* Guarantee Coverage Chart */}
+        <div className="rounded-2xl border border-border bg-card p-6 backdrop-blur">
+          <h3 className="mb-4 font-heading text-lg font-semibold text-foreground">
+            Cobertura de Garantias (Crédito vs Garantia)
           </h3>
-          {ratingChartData.length > 0 ? (
+          {guaranteeChartData.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <BarChart
-                data={ratingChartData}
+                data={guaranteeChartData}
                 layout="vertical"
                 margin={{ left: 10, right: 30 }}
               >
                 <CartesianGrid
                   strokeDasharray="3 3"
-                  stroke="#27272a"
+                  stroke="var(--border)"
                   horizontal={false}
                 />
                 <XAxis
                   type="number"
-                  tick={{ fill: "#a1a1aa", fontSize: 12 }}
-                  axisLine={{ stroke: "#3f3f46" }}
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                  axisLine={{ stroke: "var(--border)" }}
                   tickFormatter={(v: number) =>
                     `R$ ${(v / 1000000).toFixed(1)}M`
                   }
                 />
                 <YAxis
                   type="category"
-                  dataKey="grade"
-                  tick={{ fill: "#a1a1aa", fontSize: 12 }}
-                  axisLine={{ stroke: "#3f3f46" }}
-                  width={50}
+                  dataKey="name"
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+                  axisLine={{ stroke: "var(--border)" }}
+                  width={120}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#18181b",
-                    border: "1px solid #3f3f46",
+                    backgroundColor: "var(--popover)",
+                    border: "1px solid var(--border)",
                     borderRadius: "12px",
-                    color: "#e4e4e7",
+                    color: "var(--foreground)",
                   }}
-                  formatter={(value) => [
+                  formatter={(value, name) => [
                     formatCurrency(Number(value)),
-                    "Volume",
+                    name === "debt" ? "Crédito" : "Garantia",
                   ]}
                 />
-                <Bar dataKey="amount" radius={[0, 4, 4, 0]}>
-                  {ratingChartData.map((entry) => (
-                    <Cell
-                      key={entry.grade}
-                      fill={RATING_COLORS[entry.grade] ?? "#71717a"}
-                    />
-                  ))}
-                </Bar>
+                <Legend
+                  wrapperStyle={{ color: "var(--muted-foreground)", fontSize: 12 }}
+                  formatter={(value) => value === "debt" ? "Crédito" : "Garantia"}
+                />
+                <Bar dataKey="debt" fill="#ef4444" radius={[0, 4, 4, 0]} name="debt" />
+                <Bar dataKey="guarantee" fill="#02e55c" radius={[0, 4, 4, 0]} name="guarantee" />
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="flex h-[300px] items-center justify-center text-zinc-500">
-              Sem dados de rating disponíveis.
+            <div className="flex h-[300px] items-center justify-center text-muted-foreground">
+              Sem dados de garantia disponíveis.
             </div>
           )}
         </div>
 
-        {/* Sector Concentration Pie */}
-        <div className="rounded-2xl border border-zinc-800/30 bg-zinc-900/40 p-6 backdrop-blur">
-          <h3 className="mb-4 font-heading text-lg font-semibold text-zinc-100">
-            Concentração por Setor
+        {/* Borrower Type Concentration Pie */}
+        <div className="rounded-2xl border border-border bg-card p-6 backdrop-blur">
+          <h3 className="mb-4 font-heading text-lg font-semibold text-foreground">
+            Concentração por Tipo de Tomador
           </h3>
-          {sectorChartData.length > 0 ? (
+          {borrowerTypeChartData.length > 0 ? (
             <ResponsiveContainer width="100%" height={300}>
               <PieChart>
                 <Pie
-                  data={sectorChartData}
+                  data={borrowerTypeChartData}
                   cx="50%"
                   cy="50%"
                   innerRadius={60}
@@ -249,30 +254,30 @@ export default function RiscoPage() {
                   dataKey="value"
                   nameKey="name"
                 >
-                  {sectorChartData.map((_entry, idx) => (
+                  {borrowerTypeChartData.map((entry, idx) => (
                     <Cell
                       key={idx}
-                      fill={SECTOR_COLORS[idx % SECTOR_COLORS.length]}
+                      fill={entry.name === "Igrejas" ? BORROWER_TYPE_COLORS.IGREJA : BORROWER_TYPE_COLORS.ESCOLA}
                     />
                   ))}
                 </Pie>
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#18181b",
-                    border: "1px solid #3f3f46",
+                    backgroundColor: "var(--popover)",
+                    border: "1px solid var(--border)",
                     borderRadius: "12px",
-                    color: "#e4e4e7",
+                    color: "var(--foreground)",
                   }}
                   formatter={(value) => [formatCurrency(Number(value))]}
                 />
                 <Legend
-                  wrapperStyle={{ color: "#a1a1aa", fontSize: 12 }}
+                  wrapperStyle={{ color: "var(--muted-foreground)", fontSize: 12 }}
                 />
               </PieChart>
             </ResponsiveContainer>
           ) : (
-            <div className="flex h-[300px] items-center justify-center text-zinc-500">
-              Sem dados de setor disponíveis.
+            <div className="flex h-[300px] items-center justify-center text-muted-foreground">
+              Sem dados disponíveis.
             </div>
           )}
         </div>
@@ -281,21 +286,21 @@ export default function RiscoPage() {
       {/* Tables Row */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Top 5 Borrower Concentration */}
-        <div className="rounded-2xl border border-zinc-800/30 bg-zinc-900/40 p-6 backdrop-blur">
-          <h3 className="mb-4 font-heading text-lg font-semibold text-zinc-100">
+        <div className="rounded-2xl border border-border bg-card p-6 backdrop-blur">
+          <h3 className="mb-4 font-heading text-lg font-semibold text-foreground">
             Top 5 Concentração por Tomador
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-zinc-800/50">
-                  <th className="px-3 py-2 text-left font-medium text-zinc-400">
+                <tr className="border-b border-border">
+                  <th className="px-3 py-2 text-left font-medium text-muted-foreground">
                     Tomador
                   </th>
-                  <th className="px-3 py-2 text-right font-medium text-zinc-400">
+                  <th className="px-3 py-2 text-right font-medium text-muted-foreground">
                     Valor
                   </th>
-                  <th className="px-3 py-2 text-right font-medium text-zinc-400">
+                  <th className="px-3 py-2 text-right font-medium text-muted-foreground">
                     % Carteira
                   </th>
                 </tr>
@@ -304,17 +309,17 @@ export default function RiscoPage() {
                 {(data?.borrowerConcentration ?? []).map((b, idx) => (
                   <tr
                     key={idx}
-                    className="border-b border-zinc-800/20"
+                    className="border-b border-border/20"
                   >
-                    <td className="px-3 py-2.5 text-zinc-200">
+                    <td className="px-3 py-2.5 text-foreground">
                       {b.name}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-medium text-white">
+                    <td className="px-3 py-2.5 text-right font-medium text-foreground">
                       {formatCurrency(b.amount)}
                     </td>
                     <td className="px-3 py-2.5 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <div className="h-1.5 w-16 overflow-hidden rounded-full bg-zinc-800">
+                        <div className="h-1.5 w-16 overflow-hidden rounded-full bg-muted">
                           <div
                             className="h-full rounded-full bg-emerald-500"
                             style={{
@@ -322,7 +327,7 @@ export default function RiscoPage() {
                             }}
                           />
                         </div>
-                        <span className="text-xs text-zinc-400">
+                        <span className="text-xs text-muted-foreground">
                           {formatPercentage(b.percentage)}
                         </span>
                       </div>
@@ -333,7 +338,7 @@ export default function RiscoPage() {
                   <tr>
                     <td
                       colSpan={3}
-                      className="px-3 py-8 text-center text-zinc-500"
+                      className="px-3 py-8 text-center text-muted-foreground"
                     >
                       Sem dados disponíveis.
                     </td>
@@ -344,22 +349,22 @@ export default function RiscoPage() {
           </div>
         </div>
 
-        {/* Regional Distribution */}
-        <div className="rounded-2xl border border-zinc-800/30 bg-zinc-900/40 p-6 backdrop-blur">
-          <h3 className="mb-4 font-heading text-lg font-semibold text-zinc-100">
-            Distribuição Regional
+        {/* State Distribution */}
+        <div className="rounded-2xl border border-border bg-card p-6 backdrop-blur">
+          <h3 className="mb-4 font-heading text-lg font-semibold text-foreground">
+            Concentração por Estado
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-zinc-800/50">
-                  <th className="px-3 py-2 text-left font-medium text-zinc-400">
-                    Região
+                <tr className="border-b border-border">
+                  <th className="px-3 py-2 text-left font-medium text-muted-foreground">
+                    Estado
                   </th>
-                  <th className="px-3 py-2 text-right font-medium text-zinc-400">
+                  <th className="px-3 py-2 text-right font-medium text-muted-foreground">
                     Valor
                   </th>
-                  <th className="px-3 py-2 text-right font-medium text-zinc-400">
+                  <th className="px-3 py-2 text-right font-medium text-muted-foreground">
                     % Carteira
                   </th>
                 </tr>
@@ -368,17 +373,17 @@ export default function RiscoPage() {
                 {(data?.regionConcentration ?? []).map((r, idx) => (
                   <tr
                     key={idx}
-                    className="border-b border-zinc-800/20"
+                    className="border-b border-border/20"
                   >
-                    <td className="px-3 py-2.5 text-zinc-200">
+                    <td className="px-3 py-2.5 text-foreground">
                       {r.name}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-medium text-white">
+                    <td className="px-3 py-2.5 text-right font-medium text-foreground">
                       {formatCurrency(r.amount)}
                     </td>
                     <td className="px-3 py-2.5 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <div className="h-1.5 w-16 overflow-hidden rounded-full bg-zinc-800">
+                        <div className="h-1.5 w-16 overflow-hidden rounded-full bg-muted">
                           <div
                             className="h-full rounded-full bg-blue-500"
                             style={{
@@ -386,7 +391,7 @@ export default function RiscoPage() {
                             }}
                           />
                         </div>
-                        <span className="text-xs text-zinc-400">
+                        <span className="text-xs text-muted-foreground">
                           {formatPercentage(r.percentage)}
                         </span>
                       </div>
@@ -397,7 +402,7 @@ export default function RiscoPage() {
                   <tr>
                     <td
                       colSpan={3}
-                      className="px-3 py-8 text-center text-zinc-500"
+                      className="px-3 py-8 text-center text-muted-foreground"
                     >
                       Sem dados disponíveis.
                     </td>

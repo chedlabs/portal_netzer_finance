@@ -2,22 +2,22 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Plus } from "lucide-react";
+import { Search, Plus, Church, GraduationCap } from "lucide-react";
 import { DataTable, type Column, type PaginationInfo } from "@/components/shared/data-table";
 import { StatusBadge } from "@/components/financial/status-badge";
-import { RatingBadge } from "@/components/financial/rating-badge";
 import { formatCurrency, formatPercentage } from "@/lib/utils";
 
 interface OperationRow {
   id: string;
   code: string;
   projectName: string;
-  category: string;
+  borrowerName: string;
+  borrowerType: "IGREJA" | "ESCOLA";
   status: string;
-  rating: string;
   totalAmount: string;
   fundedAmount: string;
   annualRate: string;
+  guaranteeRatio: number;
   investorCount: number;
   [key: string]: unknown;
 }
@@ -31,13 +31,10 @@ const STATUS_OPTIONS = [
   { label: "Liquidada", value: "SETTLED" },
 ];
 
-const CATEGORY_OPTIONS = [
-  { label: "Todas", value: "" },
-  { label: "CRI", value: "CRI" },
-  { label: "CRA", value: "CRA" },
-  { label: "Debênture", value: "DEBENTURE" },
-  { label: "CCB", value: "CCB" },
-  { label: "FIDC", value: "FIDC" },
+const BORROWER_TYPE_OPTIONS = [
+  { label: "Todos", value: "" },
+  { label: "Igreja", value: "IGREJA" },
+  { label: "Escola", value: "ESCOLA" },
 ];
 
 export default function CarteiraPage() {
@@ -50,7 +47,7 @@ export default function CarteiraPage() {
     totalPages: 0,
   });
   const [status, setStatus] = useState("");
-  const [category, setCategory] = useState("");
+  const [borrowerType, setBorrowerType] = useState("");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -60,7 +57,7 @@ export default function CarteiraPage() {
     params.set("page", String(page));
     params.set("limit", "10");
     if (status) params.set("status", status);
-    if (category) params.set("category", category);
+    if (borrowerType) params.set("borrowerType", borrowerType);
     if (search) params.set("search", search);
 
     try {
@@ -74,7 +71,7 @@ export default function CarteiraPage() {
       setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, category, search]);
+  }, [status, borrowerType, search]);
 
   useEffect(() => {
     fetchData(1);
@@ -82,48 +79,53 @@ export default function CarteiraPage() {
 
   const columns: Column<OperationRow>[] = [
     { key: "code", header: "Código", sortable: true },
+    {
+      key: "borrowerName",
+      header: "Tomador",
+      sortable: true,
+      render: (op) => (
+        <div className="flex items-center gap-2">
+          {op.borrowerType === "IGREJA" ? (
+            <Church className="h-4 w-4 text-amber-400 shrink-0" />
+          ) : (
+            <GraduationCap className="h-4 w-4 text-blue-400 shrink-0" />
+          )}
+          <span className="text-foreground">{op.borrowerName}</span>
+        </div>
+      ),
+    },
     { key: "projectName", header: "Projeto", sortable: true },
-    { key: "category", header: "Categoria", sortable: true },
-    {
-      key: "status",
-      header: "Status",
-      render: (op) => <StatusBadge status={op.status} />,
-    },
-    {
-      key: "rating",
-      header: "Rating",
-      render: (op) => <RatingBadge grade={op.rating} />,
-    },
     {
       key: "totalAmount",
-      header: "Valor Total",
+      header: "Valor",
       sortable: true,
       render: (op) => formatCurrency(op.totalAmount),
     },
     {
       key: "annualRate",
       header: "Taxa",
-      render: (op) => formatPercentage(op.annualRate),
+      render: (op) => <span>{formatPercentage(op.annualRate)} a.a.</span>,
     },
     {
-      key: "progress",
-      header: "Progresso",
+      key: "guaranteeRatio",
+      header: "Garantia",
       render: (op) => {
-        const funded = parseFloat(op.fundedAmount);
-        const total = parseFloat(op.totalAmount);
-        const pct = total > 0 ? (funded / total) * 100 : 0;
+        const ratio = parseFloat(String(op.guaranteeRatio ?? 0));
         return (
-          <div className="flex items-center gap-2">
-            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-zinc-800">
-              <div
-                className="h-full rounded-full bg-emerald-500"
-                style={{ width: `${Math.min(pct, 100)}%` }}
-              />
-            </div>
-            <span className="text-xs text-zinc-400">{pct.toFixed(0)}%</span>
-          </div>
+          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+            ratio >= 5 ? "bg-emerald-500/10 text-emerald-400" :
+            ratio >= 3 ? "bg-blue-500/10 text-blue-400" :
+            "bg-yellow-500/10 text-yellow-400"
+          }`}>
+            {ratio.toFixed(1)}x
+          </span>
         );
       },
+    },
+    {
+      key: "status",
+      header: "Status",
+      render: (op) => <StatusBadge status={op.status} />,
     },
   ];
 
@@ -131,11 +133,11 @@ export default function CarteiraPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-heading text-2xl font-bold text-zinc-100">
-            Carteira de Operações
+          <h2 className="font-heading text-2xl font-bold text-foreground">
+            Carteira de Debêntures
           </h2>
-          <p className="mt-1 text-sm text-zinc-500">
-            Gerencie todas as operações financeiras.
+          <p className="mt-1 text-sm text-muted-foreground">
+            Debêntures lastreadas por CCBs — Igrejas e Escolas.
           </p>
         </div>
         <button className="flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-500">
@@ -147,19 +149,19 @@ export default function CarteiraPage() {
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
             placeholder="Buscar operação..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="rounded-lg border border-zinc-800 bg-zinc-900/60 py-2 pl-9 pr-4 text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+            className="rounded-lg border border-border bg-card py-2 pl-9 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
           />
         </div>
         <select
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+          className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
         >
           {STATUS_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -168,11 +170,11 @@ export default function CarteiraPage() {
           ))}
         </select>
         <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+          value={borrowerType}
+          onChange={(e) => setBorrowerType(e.target.value)}
+          className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
         >
-          {CATEGORY_OPTIONS.map((opt) => (
+          {BORROWER_TYPE_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label}
             </option>
@@ -182,7 +184,7 @@ export default function CarteiraPage() {
 
       {/* Table */}
       {loading ? (
-        <div className="flex h-40 items-center justify-center text-zinc-500">
+        <div className="flex h-40 items-center justify-center text-muted-foreground">
           Carregando...
         </div>
       ) : (

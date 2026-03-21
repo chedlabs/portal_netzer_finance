@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
     const page = Math.max(1, Number(searchParams.get("page") ?? 1));
     const limit = Math.min(100, Math.max(1, Number(searchParams.get("limit") ?? 10)));
     const status = searchParams.get("status") ?? undefined;
-    const category = searchParams.get("category") ?? undefined;
+    const borrowerType = searchParams.get("borrowerType") ?? undefined;
     const search = searchParams.get("search") ?? undefined;
 
     const where: Record<string, unknown> = {};
@@ -19,14 +19,14 @@ export async function GET(request: NextRequest) {
     if (status) {
       where.status = status;
     }
-    if (category) {
-      where.category = category;
+    if (borrowerType) {
+      where.borrower = { type: borrowerType };
     }
     if (search) {
       where.OR = [
         { code: { contains: search, mode: "insensitive" } },
         { projectName: { contains: search, mode: "insensitive" } },
-        { borrower: { contains: search, mode: "insensitive" } },
+        { borrower: { name: { contains: search, mode: "insensitive" } } },
       ];
     }
 
@@ -37,6 +37,7 @@ export async function GET(request: NextRequest) {
         take: limit,
         orderBy: { createdAt: "desc" },
         include: {
+          borrower: { select: { id: true, name: true, cnpj: true, type: true, state: true } },
           _count: { select: { investments: true } },
         },
       }),
@@ -50,6 +51,12 @@ export async function GET(request: NextRequest) {
         fundedAmount: op.fundedAmount.toString(),
         availableAmount: op.availableAmount.toString(),
         annualRate: op.annualRate.toString(),
+        cdiPercentage: op.cdiPercentage?.toString() ?? null,
+        debenturePar: op.debenturePar.toString(),
+        guaranteeValue: op.guaranteeValue?.toString() ?? null,
+        guaranteeRatio: op.guaranteeRatio?.toString() ?? null,
+        guarantorAssets: op.guarantorAssets?.toString() ?? null,
+        guarantorRatio: op.guarantorRatio?.toString() ?? null,
         investorCount: op._count.investments,
       })),
       pagination: {
@@ -74,18 +81,23 @@ export async function GET(request: NextRequest) {
 const createOperationSchema = z.object({
   code: z.string().min(1),
   projectName: z.string().min(1),
-  category: z.enum(["CRI", "CRA", "DEBENTURE", "CCB", "FIDC"]),
-  borrower: z.string().min(1),
-  borrowerCnpj: z.string().min(14),
+  borrowerId: z.string().uuid(),
   totalAmount: z.string().or(z.number()).transform(String),
   annualRate: z.string().or(z.number()).transform(String),
-  termMonths: z.number().int().positive(),
+  cdiPercentage: z.string().or(z.number()).transform(String).optional(),
+  termMonths: z.number().int().positive().default(60),
+  gracePeriodDays: z.number().int().nonnegative().default(160),
+  interestPayment: z.enum(["MONTHLY", "AT_MATURITY"]).default("MONTHLY"),
+  debenturePar: z.string().or(z.number()).transform(String).optional(),
   startDate: z.string().transform((s) => new Date(s)),
   endDate: z.string().transform((s) => new Date(s)),
   status: z.enum(["FUNDRAISING", "ACTIVE", "LATE", "DEFAULT", "SETTLED"]).optional(),
-  rating: z.enum(["AAA", "AA", "A", "BBB", "BB", "B"]),
-  sector: z.string().optional(),
-  region: z.string().optional(),
+  rating: z.string().default("AAA"),
+  guaranteeType: z.enum(["REAL_ESTATE", "GUARANTOR", "BOTH"]),
+  guaranteeValue: z.string().or(z.number()).transform(String).optional(),
+  guaranteeRatio: z.string().or(z.number()).transform(String).optional(),
+  guarantorAssets: z.string().or(z.number()).transform(String).optional(),
+  guarantorRatio: z.string().or(z.number()).transform(String).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -99,6 +111,9 @@ export async function POST(request: NextRequest) {
         fundedAmount: 0,
         availableAmount: parsed.totalAmount,
       },
+      include: {
+        borrower: { select: { id: true, name: true, cnpj: true, type: true, state: true } },
+      },
     });
 
     return NextResponse.json(
@@ -108,6 +123,12 @@ export async function POST(request: NextRequest) {
         fundedAmount: operation.fundedAmount.toString(),
         availableAmount: operation.availableAmount.toString(),
         annualRate: operation.annualRate.toString(),
+        cdiPercentage: operation.cdiPercentage?.toString() ?? null,
+        debenturePar: operation.debenturePar.toString(),
+        guaranteeValue: operation.guaranteeValue?.toString() ?? null,
+        guaranteeRatio: operation.guaranteeRatio?.toString() ?? null,
+        guarantorAssets: operation.guarantorAssets?.toString() ?? null,
+        guarantorRatio: operation.guarantorRatio?.toString() ?? null,
       },
       { status: 201 }
     );

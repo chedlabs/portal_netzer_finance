@@ -45,12 +45,12 @@ const categoryIcons: Record<string, React.ReactNode> = {
 function getFileIcon(path: string) {
   const ext = path.split(".").pop()?.toLowerCase();
   if (["png", "jpg", "jpeg", "webp", "gif"].includes(ext ?? "")) {
-    return <Image className="h-5 w-5 text-zinc-400" />;
+    return <Image className="h-5 w-5 text-muted-foreground" />;
   }
   if (ext === "pdf") {
     return <FileText className="h-5 w-5 text-red-400" />;
   }
-  return <FileIcon className="h-5 w-5 text-zinc-400" />;
+  return <FileIcon className="h-5 w-5 text-muted-foreground" />;
 }
 
 function formatFileSize(bytes?: number) {
@@ -91,9 +91,9 @@ export function DocumentList({ documents, bucket, onDelete }: DocumentListProps)
 
   if (documents.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-zinc-800/30 bg-zinc-900/40 px-6 py-12">
-        <FileIcon className="mb-3 h-10 w-10 text-zinc-700" />
-        <p className="text-sm text-zinc-500">Nenhum documento encontrado.</p>
+      <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-card px-6 py-12">
+        <FileIcon className="mb-3 h-10 w-10 text-muted-foreground" />
+        <p className="text-sm text-muted-foreground">Nenhum documento encontrado.</p>
       </div>
     );
   }
@@ -103,17 +103,17 @@ export function DocumentList({ documents, bucket, onDelete }: DocumentListProps)
       {documents.map((doc) => (
         <div
           key={doc.id}
-          className="flex items-center gap-4 rounded-xl border border-zinc-800/30 bg-zinc-900/40 px-4 py-3 transition-colors hover:bg-zinc-800/30"
+          className="flex items-center gap-4 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:bg-muted/30"
         >
           {/* Icon */}
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-zinc-800/60">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted">
             {categoryIcons[doc.category] ?? getFileIcon(doc.storagePath)}
           </div>
 
           {/* Info */}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-zinc-200">{doc.title}</p>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+            <p className="truncate text-sm font-medium text-foreground">{doc.title}</p>
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <StatusBadge status={doc.category} />
               <span>v{doc.version}</span>
               <span>{formatDate(doc.createdAt)}</span>
@@ -125,7 +125,7 @@ export function DocumentList({ documents, bucket, onDelete }: DocumentListProps)
           <div className="flex shrink-0 items-center gap-1">
             <button
               onClick={() => handleDownload(doc)}
-              className="rounded-lg p-2 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
+              className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               title="Download"
             >
               <Download className="h-4 w-4" />
@@ -137,7 +137,7 @@ export function DocumentList({ documents, bucket, onDelete }: DocumentListProps)
                 "rounded-lg p-2 transition-colors",
                 confirmId === doc.id
                   ? "bg-red-500/15 text-red-400 hover:bg-red-500/25"
-                  : "text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
               title={confirmId === doc.id ? "Confirmar exclusão" : "Excluir"}
             >

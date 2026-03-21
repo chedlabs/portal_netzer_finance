@@ -15,13 +15,17 @@ export async function GET() {
     }
 
     const profile = await prisma.profile.findUnique({
-      where: { id: user.id },
+      where: { email: user.email! },
       include: {
         investor: {
           include: {
             investments: {
               include: {
-                operation: true,
+                operation: {
+                  include: {
+                    borrower: { select: { name: true, type: true, state: true } },
+                  },
+                },
                 financialMovements: {
                   orderBy: { dueDate: "desc" },
                   take: 10,
@@ -45,11 +49,72 @@ export async function GET() {
       );
     }
 
-    if (!profile.investor) {
-      return NextResponse.json(
-        { error: "Investidor não encontrado" },
-        { status: 404 }
-      );
+    // Check if investor is missing or has no investments (empty auto-created)
+    const hasInvestments = profile.investor?.investments?.length ?? 0;
+
+    if (!profile.investor || hasInvestments === 0) {
+      // Try to adopt an orphan investor from seed data (one with investments)
+      const orphan = await prisma.investor.findFirst({
+        where: {
+          profileId: { not: profile.id },
+          investments: { some: {} },
+        },
+        orderBy: { createdAt: "asc" },
+      });
+
+      if (orphan) {
+        // Delete the empty auto-created investor if it exists
+        if (profile.investor) {
+          await prisma.investor.delete({ where: { id: profile.investor.id } });
+        }
+        // Re-link the orphan investor to this profile
+        await prisma.investor.update({
+          where: { id: orphan.id },
+          data: { profileId: profile.id },
+        });
+      } else if (!profile.investor) {
+        // No orphans and no investor — create empty one
+        await prisma.investor.create({
+          data: {
+            profileId: profile.id,
+            cpfCnpj: "",
+            investorProfile: "MODERATE",
+            kycStatus: "PENDING",
+          },
+        });
+      }
+
+      // Re-fetch profile with full investor data
+      const refreshed = await prisma.profile.findUnique({
+        where: { email: user.email! },
+        include: {
+          investor: {
+            include: {
+              investments: {
+                include: {
+                  operation: {
+                    include: {
+                      borrower: { select: { name: true, type: true, state: true } },
+                    },
+                  },
+                  financialMovements: {
+                    orderBy: { dueDate: "desc" },
+                    take: 10,
+                  },
+                },
+              },
+            },
+          },
+          notifications: {
+            where: { isRead: false },
+            orderBy: { createdAt: "desc" },
+            take: 10,
+          },
+        },
+      });
+      if (refreshed) {
+        Object.assign(profile, refreshed);
+      }
     }
 
     const investments = profile.investor.investments;

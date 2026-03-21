@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function CriarContaPage() {
   return (
     <div className="w-full max-w-[1100px] px-4 py-8">
-      <div className="overflow-hidden rounded-[2rem] border border-zinc-800/50 bg-zinc-900/40 shadow-2xl backdrop-blur-2xl">
+      <div className="overflow-hidden rounded-[2rem] border border-border bg-card shadow-2xl backdrop-blur-2xl">
         <div className="grid min-h-[720px] lg:grid-cols-2">
           {/* Left side - Brand & Hero (hidden on mobile) */}
           <div className="hidden flex-col justify-between p-12 lg:flex">
@@ -19,7 +19,7 @@ export default function CriarContaPage() {
               <h1 className="font-heading text-3xl font-bold text-[#02e55c]">
                 Netzer
               </h1>
-              <p className="mt-1 text-xs uppercase tracking-widest text-zinc-500">
+              <p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">
                 Kinetic Finance
               </p>
             </div>
@@ -30,7 +30,7 @@ export default function CriarContaPage() {
                 Junte-se a{" "}
                 <span className="text-[#02e55c]">Revolução Financeira</span>
               </h2>
-              <p className="max-w-md text-lg leading-relaxed text-zinc-400">
+              <p className="max-w-md text-lg leading-relaxed text-muted-foreground">
                 Crie sua conta de alta performance em segundos e
                 acesse investimentos que combinam precisão institucional com a
                 agilidade da nova economia.
@@ -40,11 +40,11 @@ export default function CriarContaPage() {
             {/* Trust badges */}
             <div className="flex items-center gap-3">
               <div className="flex -space-x-2">
-                <div className="h-9 w-9 rounded-full border-2 border-zinc-800 bg-zinc-700" />
-                <div className="h-9 w-9 rounded-full border-2 border-zinc-800 bg-zinc-600" />
-                <div className="h-9 w-9 rounded-full border-2 border-zinc-800 bg-zinc-500" />
+                <div className="h-9 w-9 rounded-full border-2 border-border bg-muted-foreground/40" />
+                <div className="h-9 w-9 rounded-full border-2 border-border bg-muted-foreground/50" />
+                <div className="h-9 w-9 rounded-full border-2 border-border bg-muted-foreground/60" />
               </div>
-              <span className="text-sm text-zinc-400">
+              <span className="text-sm text-muted-foreground">
                 <span className="font-semibold text-white">+2,400</span>{" "}
                 investidores já confiam na Netzer
               </span>
@@ -52,7 +52,7 @@ export default function CriarContaPage() {
           </div>
 
           {/* Right side - Sign Up Form */}
-          <div className="flex flex-col justify-center px-6 py-10 sm:px-10 lg:border-l lg:border-zinc-800/50 lg:px-14">
+          <div className="flex flex-col justify-center px-6 py-10 sm:px-10 lg:border-l lg:border-border lg:px-14">
             {/* Mobile logo (hidden on desktop) */}
             <div className="mb-10 text-center lg:hidden">
               <h1 className="font-heading text-3xl font-bold text-[#02e55c]">
@@ -65,7 +65,7 @@ export default function CriarContaPage() {
               <h2 className="font-heading text-3xl font-bold text-white">
                 Criar sua conta
               </h2>
-              <p className="mt-2 text-sm text-zinc-400">
+              <p className="mt-2 text-sm text-muted-foreground">
                 Preencha os dados abaixo para começar a investir.
               </p>
             </div>
@@ -74,7 +74,7 @@ export default function CriarContaPage() {
             <SignupForm />
 
             {/* Footer */}
-            <p className="mt-8 text-center text-sm text-zinc-500">
+            <p className="mt-8 text-center text-sm text-muted-foreground">
               Já possui uma conta?{" "}
               <Link
                 href="/login"
@@ -90,7 +90,7 @@ export default function CriarContaPage() {
       {/* Floating support button */}
       <button
         type="button"
-        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full border border-zinc-800/50 bg-zinc-900/80 px-5 py-2.5 text-sm text-zinc-300 shadow-lg backdrop-blur-xl transition-all hover:border-[#02e55c]/30 hover:text-white"
+        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full border border-border bg-card/80 px-5 py-2.5 text-sm text-foreground shadow-lg backdrop-blur-xl transition-all hover:border-[#02e55c]/30 hover:text-foreground"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"

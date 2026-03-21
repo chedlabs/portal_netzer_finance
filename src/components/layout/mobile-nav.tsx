@@ -45,7 +45,7 @@ export function MobileNav({ open, onClose, children }: MobileNavProps) {
       <div
         className={cn(
           "fixed inset-y-0 left-0 z-50 w-64 transition-transform duration-300 ease-out lg:hidden",
-          "bg-zinc-950/95 backdrop-blur-xl border-r border-zinc-800/50",
+          "bg-sidebar/95 backdrop-blur-xl border-r border-sidebar-border",
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
@@ -54,7 +54,7 @@ export function MobileNav({ open, onClose, children }: MobileNavProps) {
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40 transition-colors"
+            className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
             aria-label="Fechar menu"
           >
             <X className="h-5 w-5" />

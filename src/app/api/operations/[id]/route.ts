@@ -28,6 +28,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
     const operation = await prisma.operation.findUnique({
       where: { id },
       include: {
+        borrower: true,
         investments: {
           include: {
             investor: {
@@ -58,6 +59,13 @@ export async function GET(_request: NextRequest, context: RouteContext) {
       fundedAmount: operation.fundedAmount.toString(),
       availableAmount: operation.availableAmount.toString(),
       annualRate: operation.annualRate.toString(),
+      cdiPercentage: operation.cdiPercentage?.toString() ?? null,
+      debenturePar: operation.debenturePar.toString(),
+      guaranteeValue: operation.guaranteeValue?.toString() ?? null,
+      guaranteeRatio: operation.guaranteeRatio?.toString() ?? null,
+      guarantorAssets: operation.guarantorAssets?.toString() ?? null,
+      guarantorRatio: operation.guarantorRatio?.toString() ?? null,
+      borrower: operation.borrower,
       investorCount: operation._count.investments,
       investments: operation.investments.map((inv) => ({
         ...inv,
@@ -86,18 +94,23 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 // ---------------------------------------------------------------------------
 const updateOperationSchema = z.object({
   projectName: z.string().min(1).optional(),
-  category: z.enum(["CRI", "CRA", "DEBENTURE", "CCB", "FIDC"]).optional(),
-  borrower: z.string().min(1).optional(),
-  borrowerCnpj: z.string().min(14).optional(),
+  borrowerId: z.string().uuid().optional(),
   totalAmount: z.string().or(z.number()).transform(String).optional(),
   annualRate: z.string().or(z.number()).transform(String).optional(),
+  cdiPercentage: z.string().or(z.number()).transform(String).optional(),
   termMonths: z.number().int().positive().optional(),
+  gracePeriodDays: z.number().int().nonnegative().optional(),
+  interestPayment: z.enum(["MONTHLY", "AT_MATURITY"]).optional(),
+  debenturePar: z.string().or(z.number()).transform(String).optional(),
   startDate: z.string().transform((s) => new Date(s)).optional(),
   endDate: z.string().transform((s) => new Date(s)).optional(),
   status: z.enum(["FUNDRAISING", "ACTIVE", "LATE", "DEFAULT", "SETTLED"]).optional(),
-  rating: z.enum(["AAA", "AA", "A", "BBB", "BB", "B"]).optional(),
-  sector: z.string().optional(),
-  region: z.string().optional(),
+  rating: z.string().optional(),
+  guaranteeType: z.enum(["REAL_ESTATE", "GUARANTOR", "BOTH"]).optional(),
+  guaranteeValue: z.string().or(z.number()).transform(String).optional(),
+  guaranteeRatio: z.string().or(z.number()).transform(String).optional(),
+  guarantorAssets: z.string().or(z.number()).transform(String).optional(),
+  guarantorRatio: z.string().or(z.number()).transform(String).optional(),
 });
 
 export async function PUT(request: NextRequest, context: RouteContext) {
@@ -109,6 +122,9 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     const operation = await prisma.operation.update({
       where: { id },
       data: parsed,
+      include: {
+        borrower: { select: { id: true, name: true, cnpj: true, type: true, state: true } },
+      },
     });
 
     return NextResponse.json({
@@ -117,6 +133,12 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       fundedAmount: operation.fundedAmount.toString(),
       availableAmount: operation.availableAmount.toString(),
       annualRate: operation.annualRate.toString(),
+      cdiPercentage: operation.cdiPercentage?.toString() ?? null,
+      debenturePar: operation.debenturePar.toString(),
+      guaranteeValue: operation.guaranteeValue?.toString() ?? null,
+      guaranteeRatio: operation.guaranteeRatio?.toString() ?? null,
+      guarantorAssets: operation.guarantorAssets?.toString() ?? null,
+      guarantorRatio: operation.guarantorRatio?.toString() ?? null,
     });
   } catch (error) {
     if (error instanceof z.ZodError) {

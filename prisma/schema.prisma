@@ -1,6 +1,7 @@
 // ============================================================================
 // Netzer Finance Portal - Prisma Schema
-// Database: Supabase PostgreSQL
+// Netzer Securitizadora S.A. — Debêntures lastreadas por CCBs
+// Nicho: Igrejas e Escolas
 // ============================================================================
 
 datasource db {
@@ -53,12 +54,9 @@ enum KycStatus {
   EXPIRED
 }
 
-enum OperationCategory {
-  CRI
-  CRA
-  DEBENTURE
-  CCB
-  FIDC
+enum BorrowerType {
+  IGREJA
+  ESCOLA
 }
 
 enum OperationStatus {
@@ -69,13 +67,15 @@ enum OperationStatus {
   SETTLED
 }
 
-enum RatingGrade {
-  AAA
-  AA
-  A
-  BBB
-  BB
-  B
+enum GuaranteeType {
+  REAL_ESTATE   // Garantia imobiliária
+  GUARANTOR     // Avalista/terceiro garantidor
+  BOTH          // Imóvel + Avalista
+}
+
+enum InterestPayment {
+  MONTHLY       // Juros mensais
+  AT_MATURITY   // No vencimento
 }
 
 enum InvestmentStatus {
@@ -104,6 +104,8 @@ enum DocumentCategory {
   INSTITUTIONAL
   PROJECT
   STATEMENT
+  CCB             // Cédula de Crédito Bancário
+  DEBENTURE_TERM  // Escritura de Debênture
 }
 
 enum MovementType {
@@ -195,9 +197,9 @@ model Investor {
   profileId       String          @unique @map("profile_id")
   cpfCnpj         String          @unique @map("cpf_cnpj")
   investorProfile InvestorProfile @map("investor_profile")
-  bankName        String          @map("bank_name")
-  bankAgency      String          @map("bank_agency")
-  bankAccount     String          @map("bank_account")
+  bankName        String          @default("") @map("bank_name")
+  bankAgency      String          @default("") @map("bank_agency")
+  bankAccount     String          @default("") @map("bank_account")
   kycStatus       KycStatus       @default(PENDING) @map("kyc_status")
   leadOrigin      String?         @map("lead_origin")
   createdAt       DateTime        @default(now()) @map("created_at")
@@ -211,28 +213,69 @@ model Investor {
   @@map("investors")
 }
 
-/// Core business entity representing a financial operation
-model Operation {
-  id              String            @id @default(dbgenerated("gen_random_uuid()"))
-  code            String            @unique
-  projectName     String            @map("project_name")
-  category        OperationCategory
-  borrower        String
-  borrowerCnpj    String            @map("borrower_cnpj")
-  totalAmount     Decimal           @map("total_amount") @db.Decimal(18, 2)
-  fundedAmount    Decimal           @map("funded_amount") @db.Decimal(18, 2)
-  availableAmount Decimal           @map("available_amount") @db.Decimal(18, 2)
-  annualRate      Decimal           @map("annual_rate") @db.Decimal(5, 2)
-  termMonths      Int               @map("term_months")
-  startDate       DateTime          @map("start_date")
-  endDate         DateTime          @map("end_date")
-  status          OperationStatus   @default(FUNDRAISING)
-  rating          RatingGrade
-  sector          String?
-  region          String?
-  createdAt       DateTime          @default(now()) @map("created_at")
-  updatedAt       DateTime          @updatedAt @map("updated_at")
+/// Tomador de crédito (Igreja ou Escola)
+model Borrower {
+  id           String       @id @default(dbgenerated("gen_random_uuid()"))
+  name         String                           // Nome da instituição
+  cnpj         String       @unique             // CNPJ
+  type         BorrowerType                     // IGREJA ou ESCOLA
+  leader       String?                          // Pastor/Diretor responsável
+  members      Int?                             // Qtd membros (igrejas)
+  followers    Int?                             // Seguidores redes sociais
+  city         String
+  state        String                           // UF (PR, SP, SC, etc.)
+  foundedYear  Int?         @map("founded_year")
+  description  String?                          // Descrição do projeto
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
 
+  operations Operation[]
+
+  @@index([type])
+  @@index([state])
+  @@map("borrowers")
+}
+
+/// Operação de crédito = CCB originada → Debênture emitida
+/// Produto único: Debênture lastreada por CCB
+model Operation {
+  id                String           @id @default(dbgenerated("gen_random_uuid()"))
+  code              String           @unique              // NTZ-2025-001
+  projectName       String           @map("project_name") // "Aquisição sede Alcance"
+  borrowerId        String           @map("borrower_id")
+
+  // Valores
+  totalAmount       Decimal          @map("total_amount") @db.Decimal(18, 2)       // Valor total da operação
+  fundedAmount      Decimal          @map("funded_amount") @db.Decimal(18, 2)      // Já captado
+  availableAmount   Decimal          @map("available_amount") @db.Decimal(18, 2)   // Disponível
+
+  // Taxas e prazos (padrão Netzer: 16.8-18% a.a., 60 meses)
+  annualRate        Decimal          @map("annual_rate") @db.Decimal(5, 2)         // Taxa anual (ex: 17.40)
+  cdiPercentage     Decimal?         @map("cdi_percentage") @db.Decimal(5, 2)      // % CDI equivalente (ex: 125)
+  termMonths        Int              @default(60) @map("term_months")              // 60 meses padrão
+  gracePeriodDays   Int              @default(160) @map("grace_period_days")       // Carência 160 dias
+  interestPayment   InterestPayment  @default(MONTHLY) @map("interest_payment")   // Mensal ou no vencimento
+  debenturePar      Decimal          @default(1000) @map("debenture_par") @db.Decimal(18, 2) // Valor unitário R$1.000
+
+  // Datas
+  startDate         DateTime         @map("start_date")
+  endDate           DateTime         @map("end_date")
+
+  // Status e rating (Netzer só opera AAA)
+  status            OperationStatus  @default(FUNDRAISING)
+  rating            String           @default("AAA")      // Sempre AAA
+
+  // Garantias (múltiplas camadas de segurança)
+  guaranteeType     GuaranteeType    @map("guarantee_type")
+  guaranteeValue    Decimal?         @map("guarantee_value") @db.Decimal(18, 2)   // Valor do imóvel em garantia
+  guaranteeRatio    Decimal?         @map("guarantee_ratio") @db.Decimal(5, 2)    // Ratio (ex: 3.4x)
+  guarantorAssets   Decimal?         @map("guarantor_assets") @db.Decimal(18, 2)  // Patrimônio do avalista
+  guarantorRatio    Decimal?         @map("guarantor_ratio") @db.Decimal(5, 2)    // Ratio avalista (ex: 20x)
+
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+
+  borrower           Borrower            @relation(fields: [borrowerId], references: [id])
   investments        Investment[]
   contracts          Contract[]
   documents          Document[]
@@ -240,20 +283,20 @@ model Operation {
   ratingHistory      RatingHistory[]
 
   @@index([status])
-  @@index([category])
+  @@index([borrowerId])
   @@index([startDate, endDate])
   @@map("operations")
 }
 
 /// History of rating changes for an operation
 model RatingHistory {
-  id            String       @id @default(dbgenerated("gen_random_uuid()"))
-  operationId   String       @map("operation_id")
-  previousGrade RatingGrade? @map("previous_grade")
-  newGrade      RatingGrade  @map("new_grade")
+  id            String   @id @default(dbgenerated("gen_random_uuid()"))
+  operationId   String   @map("operation_id")
+  previousGrade String?  @map("previous_grade")
+  newGrade      String   @map("new_grade")
   reason        String
-  reviewedById  String       @map("reviewed_by_id")
-  createdAt     DateTime     @default(now()) @map("created_at")
+  reviewedById  String   @map("reviewed_by_id")
+  createdAt     DateTime @default(now()) @map("created_at")
 
   operation  Operation @relation(fields: [operationId], references: [id])
   reviewedBy Profile   @relation(fields: [reviewedById], references: [id])
@@ -263,19 +306,21 @@ model RatingHistory {
   @@map("rating_history")
 }
 
-/// Link between an Investor and an Operation
+/// Investimento = Compra de debêntures em uma operação
 model Investment {
-  id             String           @id @default(dbgenerated("gen_random_uuid()"))
-  investorId     String           @map("investor_id")
-  operationId    String           @map("operation_id")
-  amount         Decimal          @db.Decimal(18, 2)
-  personalRate   Decimal          @map("personal_rate") @db.Decimal(5, 2)
-  currentBalance Decimal          @map("current_balance") @db.Decimal(18, 2)
-  status         InvestmentStatus @default(ACTIVE)
-  investedAt     DateTime         @map("invested_at")
-  settledAt      DateTime?        @map("settled_at")
-  createdAt      DateTime         @default(now()) @map("created_at")
-  updatedAt      DateTime         @updatedAt @map("updated_at")
+  id              String           @id @default(dbgenerated("gen_random_uuid()"))
+  investorId      String           @map("investor_id")
+  operationId     String           @map("operation_id")
+  amount          Decimal          @db.Decimal(18, 2)                  // Valor total investido
+  debentures      Int              @default(1)                         // Qtd debêntures (amount / 1000)
+  personalRate    Decimal          @map("personal_rate") @db.Decimal(5, 2) // Taxa pessoal
+  currentBalance  Decimal          @map("current_balance") @db.Decimal(18, 2)
+  interestPayment InterestPayment  @default(MONTHLY) @map("interest_payment") // Mensal ou vencimento
+  status          InvestmentStatus @default(ACTIVE)
+  investedAt      DateTime         @map("invested_at")
+  settledAt       DateTime?        @map("settled_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
 
   investor           Investor            @relation(fields: [investorId], references: [id])
   operation          Operation           @relation(fields: [operationId], references: [id])
@@ -369,6 +414,9 @@ model ProfitabilitySnapshot {
   portfolioValue  Decimal  @map("portfolio_value") @db.Decimal(18, 2)
   totalInvestors  Int      @map("total_investors")
   totalOperations Int      @map("total_operations")
+  defaultRate     Decimal  @default(0) @map("default_rate") @db.Decimal(5, 4)    // Índice inadimplência
+  delinquencyRate Decimal  @default(0) @map("delinquency_rate") @db.Decimal(5, 4) // Índice atraso
+  litigationCount Int      @default(0) @map("litigation_count")                    // Contencioso
   createdAt       DateTime @default(now()) @map("created_at")
 
   @@map("profitability_snapshots")

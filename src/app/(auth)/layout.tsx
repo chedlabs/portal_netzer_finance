@@ -4,7 +4,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-zinc-950">
+    <div className="relative min-h-screen w-full overflow-hidden bg-card">
       {/* Kinetic grid overlay */}
       <div
         className="pointer-events-none fixed inset-0 z-0"

@@ -10,7 +10,7 @@ import {
 import { KpiCard } from "@/components/dashboard/kpi-card";
 import { DataTable, type Column } from "@/components/shared/data-table";
 import { StatusBadge } from "@/components/financial/status-badge";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatCompactCurrency, formatDate } from "@/lib/utils";
 import {
   BarChart,
   Bar,
@@ -36,6 +36,7 @@ interface PaymentRow {
   id: string;
   operationCode: string;
   operationName: string;
+  borrowerName: string;
   type: string;
   amount: string;
   dueDate: string;
@@ -142,6 +143,11 @@ export default function FinanceiroPage() {
     },
     { key: "operationCode", header: "Operação", sortable: true },
     {
+      key: "borrowerName",
+      header: "Tomador",
+      render: (row) => <span className="text-foreground">{row.borrowerName ?? "—"}</span>,
+    },
+    {
       key: "type",
       header: "Tipo",
       render: (row) => MOVEMENT_TYPE_LABELS[row.type] ?? row.type,
@@ -151,7 +157,7 @@ export default function FinanceiroPage() {
       header: "Valor",
       sortable: true,
       render: (row) => (
-        <span className="font-medium text-white">
+        <span className="font-medium text-foreground">
           {formatCurrency(row.amount)}
         </span>
       ),
@@ -189,6 +195,11 @@ export default function FinanceiroPage() {
       ),
     },
     { key: "operationCode", header: "Operação", sortable: true },
+    {
+      key: "borrowerName",
+      header: "Tomador",
+      render: (row) => <span className="text-foreground">{row.borrowerName ?? "—"}</span>,
+    },
     {
       key: "type",
       header: "Tipo",
@@ -236,7 +247,7 @@ export default function FinanceiroPage() {
 
   if (loading) {
     return (
-      <div className="flex h-64 items-center justify-center text-zinc-500">
+      <div className="flex h-64 items-center justify-center text-muted-foreground">
         Carregando dados financeiros...
       </div>
     );
@@ -246,10 +257,10 @@ export default function FinanceiroPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="font-heading text-2xl font-bold text-zinc-100">
+        <h2 className="font-heading text-2xl font-bold text-foreground">
           Fluxo Financeiro
         </h2>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-muted-foreground">
           Gerencie pagamentos, recebimentos e projeções de caixa.
         </p>
       </div>
@@ -258,28 +269,28 @@ export default function FinanceiroPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
           title="Total a Receber"
-          value={formatCurrency(data?.kpis.totalReceivables ?? "0")}
+          value={formatCompactCurrency(data?.kpis.totalReceivables ?? "0")}
           change={0}
           changeType="up"
           icon={DollarSign}
         />
         <KpiCard
           title="Total em Atraso"
-          value={formatCurrency(data?.kpis.totalOverdue ?? "0")}
+          value={formatCompactCurrency(data?.kpis.totalOverdue ?? "0")}
           change={0}
           changeType="down"
           icon={AlertTriangle}
         />
         <KpiCard
           title="Recebido no Mês"
-          value={formatCurrency(data?.kpis.paidThisMonth ?? "0")}
+          value={formatCompactCurrency(data?.kpis.paidThisMonth ?? "0")}
           change={0}
           changeType="up"
           icon={CheckCircle}
         />
         <KpiCard
           title="Projeção 30 dias"
-          value={formatCurrency(data?.kpis.projection30Days ?? "0")}
+          value={formatCompactCurrency(data?.kpis.projection30Days ?? "0")}
           change={0}
           changeType="up"
           icon={TrendingUp}
@@ -288,38 +299,38 @@ export default function FinanceiroPage() {
 
       {/* Cash Flow Chart */}
       {chartData.length > 0 && (
-        <div className="rounded-2xl border border-zinc-800/30 bg-zinc-900/40 p-6 backdrop-blur">
-          <h3 className="mb-4 font-heading text-lg font-semibold text-zinc-100">
+        <div className="rounded-2xl border border-border bg-card p-6 backdrop-blur">
+          <h3 className="mb-4 font-heading text-lg font-semibold text-foreground">
             Projeção de Fluxo de Caixa
           </h3>
           <ResponsiveContainer width="100%" height={320}>
             <BarChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
               <XAxis
                 dataKey="month"
-                tick={{ fill: "#a1a1aa", fontSize: 12 }}
-                axisLine={{ stroke: "#3f3f46" }}
+                tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                axisLine={{ stroke: "var(--border)" }}
               />
               <YAxis
-                tick={{ fill: "#a1a1aa", fontSize: 12 }}
-                axisLine={{ stroke: "#3f3f46" }}
+                tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                axisLine={{ stroke: "var(--border)" }}
                 tickFormatter={(v: number) =>
                   `R$ ${(v / 1000).toFixed(0)}k`
                 }
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#18181b",
-                  border: "1px solid #3f3f46",
+                  backgroundColor: "var(--popover)",
+                  border: "1px solid var(--border)",
                   borderRadius: "12px",
-                  color: "#e4e4e7",
+                  color: "var(--foreground)",
                 }}
                 formatter={(value) => [
                   `R$ ${Number(value).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`,
                 ]}
               />
               <Legend
-                wrapperStyle={{ color: "#a1a1aa", fontSize: 12 }}
+                wrapperStyle={{ color: "var(--muted-foreground)", fontSize: 12 }}
               />
               <Bar
                 dataKey="Recebíveis"
@@ -338,7 +349,7 @@ export default function FinanceiroPage() {
 
       {/* Upcoming Payments */}
       <div className="space-y-3">
-        <h3 className="font-heading text-lg font-semibold text-zinc-100">
+        <h3 className="font-heading text-lg font-semibold text-foreground">
           Agenda de Pagamentos
         </h3>
         <DataTable

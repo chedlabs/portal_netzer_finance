@@ -15,15 +15,26 @@ export async function GET(request: NextRequest) {
     }
 
     const profile = await prisma.profile.findUnique({
-      where: { id: user.id },
+      where: { email: user.email! },
       include: { investor: true },
     });
 
-    if (!profile?.investor) {
+    if (!profile) {
       return NextResponse.json(
-        { error: "Investidor não encontrado" },
+        { error: "Perfil não encontrado" },
         { status: 404 }
       );
+    }
+
+    if (!profile.investor) {
+      profile.investor = await prisma.investor.create({
+        data: {
+          profileId: profile.id,
+          cpfCnpj: "",
+          investorProfile: "MODERATE",
+          kycStatus: "PENDING",
+        },
+      });
     }
 
     const { searchParams } = request.nextUrl;
@@ -70,7 +81,13 @@ export async function GET(request: NextRequest) {
         take: limit,
         orderBy: { dueDate: "desc" },
         include: {
-          operation: { select: { projectName: true, code: true } },
+          operation: {
+          select: {
+            projectName: true,
+            code: true,
+            borrower: { select: { name: true, type: true } },
+          },
+        },
           investment: { select: { id: true } },
         },
       }),
@@ -87,6 +104,8 @@ export async function GET(request: NextRequest) {
         status: m.status,
         operationName: m.operation.projectName,
         operationCode: m.operation.code,
+        borrowerName: m.operation.borrower.name,
+        borrowerType: m.operation.borrower.type,
       })),
       pagination: {
         page,

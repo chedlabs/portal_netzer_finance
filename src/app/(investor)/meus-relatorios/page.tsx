@@ -50,10 +50,10 @@ export default function RelatoriosPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="font-heading text-2xl font-bold text-zinc-100">
+        <h1 className="font-heading text-2xl font-bold text-foreground">
           Relatórios
         </h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-muted-foreground">
           Acesse relatórios detalhados sobre seus investimentos.
         </p>
       </div>
@@ -63,42 +63,42 @@ export default function RelatoriosPage() {
         {reports.map((report) => (
           <div
             key={report.id}
-            className="bg-zinc-900/40 backdrop-blur rounded-2xl border border-zinc-800/30 p-6 hover:border-zinc-700/40 transition-colors"
+            className="bg-card backdrop-blur rounded-2xl border border-border p-6 hover:border-border/40 transition-colors"
           >
             <div className="flex items-start gap-4">
               <div className="h-12 w-12 shrink-0 rounded-xl bg-[#02e55c]/10 flex items-center justify-center">
                 <FileBarChart className="h-5 w-5 text-[#02e55c]" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-sm font-heading font-semibold text-zinc-100">
+                <h3 className="text-sm font-heading font-semibold text-foreground">
                   {report.title}
                 </h3>
-                <p className="text-xs text-zinc-500 mt-1 line-clamp-2">
+                <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
                   {report.description}
                 </p>
                 <div className="flex items-center gap-3 mt-3">
-                  <span className="flex items-center gap-1 text-xs text-zinc-600">
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Clock className="h-3 w-3" />
                     {report.frequency}
                   </span>
-                  <span className="flex items-center gap-1 text-xs text-zinc-600">
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Calendar className="h-3 w-3" />
                     {new Date(report.lastGenerated).toLocaleDateString("pt-BR")}
                   </span>
                 </div>
               </div>
             </div>
-            <div className="mt-4 pt-4 border-t border-zinc-800/30 flex gap-2">
+            <div className="mt-4 pt-4 border-t border-border flex gap-2">
               <button
                 type="button"
-                className="flex-1 h-9 rounded-xl bg-zinc-800/60 border border-zinc-700/50 text-xs text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors flex items-center justify-center gap-1.5"
+                className="flex-1 h-9 rounded-xl bg-muted border border-border text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors flex items-center justify-center gap-1.5"
               >
                 <Download className="h-3.5 w-3.5" />
                 PDF
               </button>
               <button
                 type="button"
-                className="flex-1 h-9 rounded-xl bg-zinc-800/60 border border-zinc-700/50 text-xs text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors flex items-center justify-center gap-1.5"
+                className="flex-1 h-9 rounded-xl bg-muted border border-border text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors flex items-center justify-center gap-1.5"
               >
                 <Download className="h-3.5 w-3.5" />
                 Excel

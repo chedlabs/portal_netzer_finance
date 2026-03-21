@@ -20,6 +20,15 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
     const existing = await prisma.financialMovement.findUnique({
       where: { id },
+      include: {
+        operation: {
+          select: {
+            code: true,
+            projectName: true,
+            borrower: { select: { name: true, type: true } },
+          },
+        },
+      },
     });
 
     if (!existing) {
@@ -48,6 +57,15 @@ export async function PUT(request: NextRequest, context: RouteContext) {
       data: {
         status: "PAID",
         paidDate: parsed.paidDate ?? new Date(),
+      },
+      include: {
+        operation: {
+          select: {
+            code: true,
+            projectName: true,
+            borrower: { select: { name: true, type: true } },
+          },
+        },
       },
     });
 

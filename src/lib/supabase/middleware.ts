@@ -13,7 +13,7 @@ export async function updateSession(request: NextRequest) {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) =>
+          cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value)
           );
           supabaseResponse = NextResponse.next({ request });
@@ -29,16 +29,26 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Define public routes that don't need auth
   const publicRoutes = ["/login", "/criar-conta", "/esqueci-senha", "/auth/callback"];
-  const isPublicRoute = publicRoutes.some((route) =>
-    request.nextUrl.pathname.startsWith(route)
-  );
+  const pathname = request.nextUrl.pathname;
+  const isPublicRoute = publicRoutes.some((route) => pathname.startsWith(route));
 
+  // Unauthenticated user on protected route → login
   if (!user && !isPublicRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);
+  }
+
+  // Authenticated user on login/signup → send to root (page.tsx resolves by role)
+  // But allow staying on login if there's an error (e.g., no-profile)
+  if (user && isPublicRoute && pathname !== "/auth/callback") {
+    const hasError = request.nextUrl.searchParams.has("error");
+    if (!hasError) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      return NextResponse.redirect(url);
+    }
   }
 
   return supabaseResponse;

@@ -83,7 +83,7 @@ export default function ExtratosPage() {
       header: "Data",
       sortable: true,
       render: (item) => (
-        <span className="text-zinc-300 whitespace-nowrap">
+        <span className="text-foreground whitespace-nowrap">
           {formatDate(item.dueDate as string)}
         </span>
       ),
@@ -92,7 +92,7 @@ export default function ExtratosPage() {
       key: "type",
       header: "Tipo",
       render: (item) => (
-        <span className="text-zinc-200 font-medium">
+        <span className="text-foreground font-medium">
           {typeLabels[item.type as string] ?? (item.type as string)}
         </span>
       ),
@@ -102,10 +102,10 @@ export default function ExtratosPage() {
       header: "Operação",
       render: (item) => (
         <div className="min-w-0">
-          <p className="text-zinc-200 truncate">
+          <p className="text-foreground truncate">
             {item.operationName as string}
           </p>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-muted-foreground">
             {item.operationCode as string}
           </p>
         </div>
@@ -124,7 +124,7 @@ export default function ExtratosPage() {
         return (
           <span
             className={`font-heading font-semibold whitespace-nowrap ${
-              isIncome ? "text-emerald-400" : "text-zinc-200"
+              isIncome ? "text-emerald-400" : "text-foreground"
             }`}
           >
             {isIncome ? "+" : "-"} {formatCurrency(item.amount as string)}
@@ -143,24 +143,24 @@ export default function ExtratosPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="font-heading text-2xl font-bold text-zinc-100">
+        <h1 className="font-heading text-2xl font-bold text-foreground">
           Extratos
         </h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-muted-foreground">
           Histórico de movimentações dos seus investimentos.
         </p>
       </div>
 
       {/* Filters */}
-      <div className="bg-zinc-900/40 backdrop-blur rounded-2xl border border-zinc-800/30 p-4">
+      <div className="bg-card backdrop-blur rounded-2xl border border-border p-4">
         <div className="flex flex-col sm:flex-row gap-3">
           {/* Type filter */}
           <div className="relative flex-1 sm:max-w-[200px]">
-            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-500" />
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="w-full h-10 pl-9 pr-3 rounded-xl bg-zinc-800/60 border border-zinc-700/50 text-sm text-zinc-200 appearance-none cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#02e55c]/50"
+              className="w-full h-10 pl-9 pr-3 rounded-xl bg-muted border border-border text-sm text-foreground appearance-none cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#02e55c]/50"
             >
               {typeOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -177,21 +177,21 @@ export default function ExtratosPage() {
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
               placeholder="Data início"
-              className="flex-1 h-10 px-3 rounded-xl bg-zinc-800/60 border border-zinc-700/50 text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#02e55c]/50"
+              className="flex-1 h-10 px-3 rounded-xl bg-muted border border-border text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-[#02e55c]/50"
             />
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
               placeholder="Data fim"
-              className="flex-1 h-10 px-3 rounded-xl bg-zinc-800/60 border border-zinc-700/50 text-sm text-zinc-200 focus:outline-none focus:ring-1 focus:ring-[#02e55c]/50"
+              className="flex-1 h-10 px-3 rounded-xl bg-muted border border-border text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-[#02e55c]/50"
             />
           </div>
 
           {/* Export placeholder */}
           <button
             type="button"
-            className="h-10 px-4 rounded-xl bg-zinc-800/60 border border-zinc-700/50 text-sm text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-colors flex items-center gap-2 shrink-0"
+            className="h-10 px-4 rounded-xl bg-muted border border-border text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors flex items-center gap-2 shrink-0"
           >
             <Download className="h-4 w-4" />
             Exportar
@@ -201,7 +201,7 @@ export default function ExtratosPage() {
 
       {/* Data Table */}
       {loading ? (
-        <div className="h-96 rounded-2xl bg-zinc-900/40 border border-zinc-800/30 animate-pulse" />
+        <div className="h-96 rounded-2xl bg-card border border-border animate-pulse" />
       ) : (
         <DataTable
           columns={columns}

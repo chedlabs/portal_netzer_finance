@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   FileText,
   Building2,
-  ShieldAlert,
+  ShieldCheck,
   DollarSign,
   Download,
   Eye,
@@ -90,7 +90,7 @@ export default function RelatoriosPage() {
       const params = new URLSearchParams();
       params.set("type", selectedType);
 
-      if (selectedType === "investor_statement") {
+      if (selectedType === "investor_statement" || selectedType === "debenture_statement") {
         if (!investorId) {
           alert("Selecione um investidor.");
           setGenerating(false);
@@ -131,14 +131,15 @@ export default function RelatoriosPage() {
   // Report type icons
   const typeIcons: Record<string, typeof FileText> = {
     investor_statement: FileText,
+    debenture_statement: FileText,
     institutional: Building2,
-    risk_report: ShieldAlert,
+    risk_report: ShieldCheck,
     financial_report: DollarSign,
   };
 
   if (loading) {
     return (
-      <div className="flex h-64 items-center justify-center text-zinc-500">
+      <div className="flex h-64 items-center justify-center text-muted-foreground">
         Carregando relatórios...
       </div>
     );
@@ -148,11 +149,11 @@ export default function RelatoriosPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="font-heading text-2xl font-bold text-zinc-100">
+        <h2 className="font-heading text-2xl font-bold text-foreground">
           Relatórios
         </h2>
-        <p className="mt-1 text-sm text-zinc-500">
-          Gere e visualize relatórios financeiros, de risco e institucionais.
+        <p className="mt-1 text-sm text-muted-foreground">
+          Gere e visualize relatórios de debêntures, extratos, lâmina institucional e análise de risco.
         </p>
       </div>
 
@@ -172,7 +173,7 @@ export default function RelatoriosPage() {
               className={`rounded-2xl border p-6 text-left transition-all ${
                 isSelected
                   ? "border-emerald-500/50 bg-emerald-500/10"
-                  : "border-zinc-800/30 bg-zinc-900/40 hover:border-zinc-700/50 hover:bg-zinc-900/60"
+                  : "border-border bg-card hover:border-border hover:bg-card"
               } backdrop-blur`}
             >
               <div className="mb-3 flex items-center gap-3">
@@ -180,16 +181,16 @@ export default function RelatoriosPage() {
                   className={`rounded-lg p-2 ${
                     isSelected
                       ? "bg-emerald-500/20 text-emerald-400"
-                      : "bg-zinc-800/50 text-zinc-500"
+                      : "bg-muted text-muted-foreground"
                   }`}
                 >
                   <Icon className="h-5 w-5" />
                 </div>
               </div>
-              <h4 className="font-heading text-sm font-semibold text-zinc-100">
+              <h4 className="font-heading text-sm font-semibold text-foreground">
                 {rt.name}
               </h4>
-              <p className="mt-1 text-xs text-zinc-500 leading-relaxed">
+              <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
                 {rt.description}
               </p>
             </button>
@@ -199,23 +200,23 @@ export default function RelatoriosPage() {
 
       {/* Parameters Form */}
       {selectedType && (
-        <div className="rounded-2xl border border-zinc-800/30 bg-zinc-900/40 p-6 backdrop-blur">
-          <h3 className="mb-4 font-heading text-lg font-semibold text-zinc-100">
+        <div className="rounded-2xl border border-border bg-card p-6 backdrop-blur">
+          <h3 className="mb-4 font-heading text-lg font-semibold text-foreground">
             Parâmetros do Relatório
           </h3>
 
           <div className="flex flex-wrap items-end gap-4">
-            {/* Investor Statement params */}
-            {selectedType === "investor_statement" && (
+            {/* Investor Statement / Debenture Statement params */}
+            {(selectedType === "investor_statement" || selectedType === "debenture_statement") && (
               <>
                 <div className="flex-1 min-w-[200px]">
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                  <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
                     Investidor
                   </label>
                   <select
                     value={investorId}
                     onChange={(e) => setInvestorId(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                    className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   >
                     <option value="">Selecione...</option>
                     {investors.map((inv) => (
@@ -226,25 +227,25 @@ export default function RelatoriosPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                  <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
                     Data Início
                   </label>
                   <input
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                    className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                  <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
                     Data Fim
                   </label>
                   <input
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                    className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   />
                 </div>
               </>
@@ -253,14 +254,14 @@ export default function RelatoriosPage() {
             {/* Institutional params */}
             {selectedType === "institutional" && (
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
                   Mês de Referência
                 </label>
                 <input
                   type="month"
                   value={selectedMonth}
                   onChange={(e) => setSelectedMonth(e.target.value)}
-                  className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                  className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                 />
               </div>
             )}
@@ -270,25 +271,25 @@ export default function RelatoriosPage() {
               selectedType === "financial_report") && (
               <>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                  <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
                     Data Início
                   </label>
                   <input
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                    className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-400">
+                  <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
                     Data Fim
                   </label>
                   <input
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                    className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   />
                 </div>
               </>
@@ -313,22 +314,22 @@ export default function RelatoriosPage() {
 
       {/* Report Preview */}
       {reportData && (
-        <div className="rounded-2xl border border-zinc-800/30 bg-zinc-900/40 p-6 backdrop-blur">
+        <div className="rounded-2xl border border-border bg-card p-6 backdrop-blur">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="font-heading text-lg font-semibold text-zinc-100">
+            <h3 className="font-heading text-lg font-semibold text-foreground">
               Prévia do Relatório
             </h3>
             <div className="flex items-center gap-2">
               <button
                 onClick={handleExportPDF}
-                className="flex items-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
+                className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 <Download className="h-3.5 w-3.5" />
                 PDF
               </button>
               <button
                 onClick={handleExportExcel}
-                className="flex items-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
+                className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 <Download className="h-3.5 w-3.5" />
                 Excel
@@ -337,8 +338,8 @@ export default function RelatoriosPage() {
           </div>
 
           {/* Formatted JSON Preview */}
-          <div className="max-h-[600px] overflow-auto rounded-xl bg-zinc-950/80 p-4">
-            <pre className="text-xs leading-relaxed text-zinc-300">
+          <div className="max-h-[600px] overflow-auto rounded-xl bg-card p-4">
+            <pre className="text-xs leading-relaxed text-foreground">
               {JSON.stringify(reportData, null, 2)}
             </pre>
           </div>

@@ -85,7 +85,7 @@ function RoleBadge({ role }: { role: string }) {
   return (
     <span
       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-        ROLE_BADGE_STYLES[role] ?? "bg-zinc-500/15 text-zinc-400 border border-zinc-500/20"
+        ROLE_BADGE_STYLES[role] ?? "bg-muted text-muted-foreground border border-border"
       }`}
     >
       {ROLE_LABELS[role] ?? role}
@@ -316,12 +316,12 @@ export default function UsuariosPage() {
       sortable: true,
       render: (user) => (
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-xs font-semibold text-zinc-300">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-foreground">
             {getInitials(user.name)}
           </div>
           <div>
-            <p className="text-zinc-200">{user.name}</p>
-            <p className="text-xs text-zinc-500">{user.email}</p>
+            <p className="text-foreground">{user.name}</p>
+            <p className="text-xs text-muted-foreground">{user.email}</p>
           </div>
         </div>
       ),
@@ -341,7 +341,7 @@ export default function UsuariosPage() {
       header: "Criado em",
       sortable: true,
       render: (user) => (
-        <span className="text-xs text-zinc-400">
+        <span className="text-xs text-muted-foreground">
           {formatDate(user.createdAt)}
         </span>
       ),
@@ -357,7 +357,7 @@ export default function UsuariosPage() {
           <button
             type="button"
             onClick={() => openEditForm(user)}
-            className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
+            className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             title="Editar"
           >
             <Pencil className="h-4 w-4" />
@@ -365,7 +365,7 @@ export default function UsuariosPage() {
           <button
             type="button"
             onClick={() => toggleStatus(user)}
-            className={`rounded-lg p-1.5 transition-colors hover:bg-zinc-800 ${
+            className={`rounded-lg p-1.5 transition-colors hover:bg-muted ${
               user.status === "ACTIVE"
                 ? "text-yellow-500 hover:text-yellow-400"
                 : "text-emerald-500 hover:text-emerald-400"
@@ -381,7 +381,7 @@ export default function UsuariosPage() {
           <button
             type="button"
             onClick={() => setDeleteConfirm(user.id)}
-            className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-red-400"
+            className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-red-400"
             title="Excluir"
           >
             <Trash2 className="h-4 w-4" />
@@ -399,10 +399,10 @@ export default function UsuariosPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-heading text-2xl font-bold text-zinc-100">
+          <h2 className="font-heading text-2xl font-bold text-foreground">
             Gestão de Usuários
           </h2>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Crie, edite e gerencie os usuários do portal.
           </p>
         </div>
@@ -418,15 +418,15 @@ export default function UsuariosPage() {
 
       {/* Create / Edit Form */}
       {showForm && (
-        <div className="rounded-2xl border border-zinc-800/30 bg-zinc-900/60 p-6 backdrop-blur">
+        <div className="rounded-2xl border border-border bg-card p-6 backdrop-blur">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="font-heading text-lg font-semibold text-zinc-100">
+            <h3 className="font-heading text-lg font-semibold text-foreground">
               {editingUser ? "Editar Usuário" : "Novo Usuário"}
             </h3>
             <button
               type="button"
               onClick={closeForm}
-              className="rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
+              className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <X className="h-5 w-5" />
             </button>
@@ -446,7 +446,7 @@ export default function UsuariosPage() {
           <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
             {/* Nome */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-zinc-400">
+              <label className="text-sm font-medium text-muted-foreground">
                 Nome Completo *
               </label>
               <input
@@ -456,14 +456,14 @@ export default function UsuariosPage() {
                 onChange={(e) =>
                   setFormData((p) => ({ ...p, name: e.target.value }))
                 }
-                className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                 placeholder="Nome completo"
               />
             </div>
 
             {/* E-mail */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-zinc-400">
+              <label className="text-sm font-medium text-muted-foreground">
                 E-mail *
               </label>
               <input
@@ -474,14 +474,14 @@ export default function UsuariosPage() {
                 onChange={(e) =>
                   setFormData((p) => ({ ...p, email: e.target.value }))
                 }
-                className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:opacity-50"
+                className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 disabled:opacity-50"
                 placeholder="email@exemplo.com"
               />
             </div>
 
             {/* Senha */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-zinc-400">
+              <label className="text-sm font-medium text-muted-foreground">
                 {editingUser ? "Nova Senha (opcional)" : "Senha *"}
               </label>
               <div className="relative">
@@ -493,13 +493,13 @@ export default function UsuariosPage() {
                   onChange={(e) =>
                     setFormData((p) => ({ ...p, password: e.target.value }))
                   }
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 pr-10 text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                  className="w-full rounded-lg border border-border bg-card px-3 py-2 pr-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   placeholder={editingUser ? "Deixe vazio para manter" : "Mín. 6 caracteres"}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -512,7 +512,7 @@ export default function UsuariosPage() {
 
             {/* Cargo */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-zinc-400">
+              <label className="text-sm font-medium text-muted-foreground">
                 Cargo *
               </label>
               <select
@@ -521,7 +521,7 @@ export default function UsuariosPage() {
                 onChange={(e) =>
                   setFormData((p) => ({ ...p, role: e.target.value }))
                 }
-                className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
               >
                 <option value="ADMIN_MASTER">Admin Master</option>
                 <option value="DIRECTOR">Diretor</option>
@@ -532,7 +532,7 @@ export default function UsuariosPage() {
 
             {/* Telefone */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-zinc-400">
+              <label className="text-sm font-medium text-muted-foreground">
                 Telefone
               </label>
               <input
@@ -541,7 +541,7 @@ export default function UsuariosPage() {
                 onChange={(e) =>
                   setFormData((p) => ({ ...p, phone: e.target.value }))
                 }
-                className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                 placeholder="(11) 99999-9999"
               />
             </div>
@@ -549,7 +549,7 @@ export default function UsuariosPage() {
             {/* CPF/CNPJ — only for INVESTOR */}
             {formData.role === "INVESTOR" && (
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-zinc-400">
+                <label className="text-sm font-medium text-muted-foreground">
                   CPF/CNPJ *
                 </label>
                 <input
@@ -559,7 +559,7 @@ export default function UsuariosPage() {
                   onChange={(e) =>
                     setFormData((p) => ({ ...p, cpfCnpj: e.target.value }))
                   }
-                  className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                  className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
                   placeholder="000.000.000-00"
                 />
               </div>
@@ -581,7 +581,7 @@ export default function UsuariosPage() {
               <button
                 type="button"
                 onClick={closeForm}
-                className="rounded-full border border-zinc-700 px-6 py-2 text-sm font-medium text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
+                className="rounded-full border border-border px-6 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 Cancelar
               </button>
@@ -593,19 +593,19 @@ export default function UsuariosPage() {
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
             placeholder="Buscar usuário..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="rounded-lg border border-zinc-800 bg-zinc-900/60 py-2 pl-9 pr-4 text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+            className="rounded-lg border border-border bg-card py-2 pl-9 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
           />
         </div>
         <select
           value={roleFilter}
           onChange={(e) => setRoleFilter(e.target.value)}
-          className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+          className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
         >
           {ROLE_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -616,7 +616,7 @@ export default function UsuariosPage() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+          className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
         >
           {STATUS_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -628,7 +628,7 @@ export default function UsuariosPage() {
 
       {/* Table */}
       {loading ? (
-        <div className="flex h-40 items-center justify-center text-zinc-500">
+        <div className="flex h-40 items-center justify-center text-muted-foreground">
           Carregando...
         </div>
       ) : (
@@ -657,11 +657,11 @@ export default function UsuariosPage() {
       {/* Delete Confirmation Dialog */}
       {deleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-zinc-800/50 bg-zinc-900 p-6 shadow-2xl">
-            <h3 className="font-heading text-lg font-semibold text-zinc-100">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-2xl">
+            <h3 className="font-heading text-lg font-semibold text-foreground">
               Confirmar Exclusão
             </h3>
-            <p className="mt-2 text-sm text-zinc-400">
+            <p className="mt-2 text-sm text-muted-foreground">
               Tem certeza que deseja excluir este usuário? Esta ação não pode
               ser desfeita. Todos os dados associados serão removidos.
             </p>
@@ -670,7 +670,7 @@ export default function UsuariosPage() {
                 type="button"
                 onClick={() => setDeleteConfirm(null)}
                 disabled={deleteLoading}
-                className="rounded-full border border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
+                className="rounded-full border border-border px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 Cancelar
               </button>

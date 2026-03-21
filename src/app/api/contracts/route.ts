@@ -38,7 +38,11 @@ export async function GET(request: NextRequest) {
         orderBy: { createdAt: "desc" },
         include: {
           operation: {
-            select: { code: true, projectName: true },
+            select: {
+            code: true,
+            projectName: true,
+            borrower: { select: { name: true, type: true } },
+          },
           },
         },
       }),
@@ -93,7 +97,11 @@ export async function POST(request: NextRequest) {
       data: parsed,
       include: {
         operation: {
-          select: { code: true, projectName: true },
+          select: {
+            code: true,
+            projectName: true,
+            borrower: { select: { name: true, type: true } },
+          },
         },
       },
     });

@@ -104,12 +104,12 @@ export function SignupForm() {
           <Mail className="h-8 w-8 text-[#02e55c]" />
         </div>
         <div>
-          <h3 className="font-heading text-xl font-bold text-white">
+          <h3 className="font-heading text-xl font-bold text-foreground">
             Verifique seu e-mail
           </h3>
-          <p className="mt-2 text-sm text-zinc-400">
+          <p className="mt-2 text-sm text-muted-foreground">
             Enviamos um link de confirmação para{" "}
-            <span className="font-medium text-white">{email}</span>. Clique no
+            <span className="font-medium text-foreground">{email}</span>. Clique no
             link para ativar sua conta.
           </p>
         </div>
@@ -137,12 +137,12 @@ export function SignupForm() {
       <div className="space-y-2">
         <label
           htmlFor="name"
-          className="block text-xs font-medium uppercase tracking-wider text-zinc-400"
+          className="block text-xs font-medium uppercase tracking-wider text-muted-foreground"
         >
           Nome Completo
         </label>
         <div className="group relative">
-          <User className="absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500 transition-colors group-focus-within:text-[#02e55c]" />
+          <User className="absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-[#02e55c]" />
           <input
             id="name"
             type="text"
@@ -150,7 +150,7 @@ export function SignupForm() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Seu nome completo"
-            className="w-full border-0 border-b-2 border-zinc-700 bg-transparent py-3 pl-7 pr-3 text-sm text-white placeholder-zinc-600 outline-none transition-colors focus:border-[#02e55c]"
+            className="w-full border-0 border-b-2 border-border bg-transparent py-3 pl-7 pr-3 text-sm text-foreground placeholder-muted-foreground outline-none transition-colors focus:border-[#02e55c]"
           />
         </div>
       </div>
@@ -159,12 +159,12 @@ export function SignupForm() {
       <div className="space-y-2">
         <label
           htmlFor="signup-email"
-          className="block text-xs font-medium uppercase tracking-wider text-zinc-400"
+          className="block text-xs font-medium uppercase tracking-wider text-muted-foreground"
         >
           E-mail
         </label>
         <div className="group relative">
-          <Mail className="absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500 transition-colors group-focus-within:text-[#02e55c]" />
+          <Mail className="absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-[#02e55c]" />
           <input
             id="signup-email"
             type="email"
@@ -172,7 +172,7 @@ export function SignupForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="seu@email.com"
-            className="w-full border-0 border-b-2 border-zinc-700 bg-transparent py-3 pl-7 pr-3 text-sm text-white placeholder-zinc-600 outline-none transition-colors focus:border-[#02e55c]"
+            className="w-full border-0 border-b-2 border-border bg-transparent py-3 pl-7 pr-3 text-sm text-foreground placeholder-muted-foreground outline-none transition-colors focus:border-[#02e55c]"
           />
         </div>
       </div>
@@ -181,12 +181,12 @@ export function SignupForm() {
       <div className="space-y-2">
         <label
           htmlFor="cpf-cnpj"
-          className="block text-xs font-medium uppercase tracking-wider text-zinc-400"
+          className="block text-xs font-medium uppercase tracking-wider text-muted-foreground"
         >
           CPF ou CNPJ
         </label>
         <div className="group relative">
-          <IdCard className="absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500 transition-colors group-focus-within:text-[#02e55c]" />
+          <IdCard className="absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-[#02e55c]" />
           <input
             id="cpf-cnpj"
             type="text"
@@ -194,7 +194,7 @@ export function SignupForm() {
             value={cpfCnpj}
             onChange={handleCpfCnpjChange}
             placeholder="000.000.000-00"
-            className="w-full border-0 border-b-2 border-zinc-700 bg-transparent py-3 pl-7 pr-3 text-sm text-white placeholder-zinc-600 outline-none transition-colors focus:border-[#02e55c]"
+            className="w-full border-0 border-b-2 border-border bg-transparent py-3 pl-7 pr-3 text-sm text-foreground placeholder-muted-foreground outline-none transition-colors focus:border-[#02e55c]"
           />
         </div>
       </div>
@@ -203,12 +203,12 @@ export function SignupForm() {
       <div className="space-y-2">
         <label
           htmlFor="signup-password"
-          className="block text-xs font-medium uppercase tracking-wider text-zinc-400"
+          className="block text-xs font-medium uppercase tracking-wider text-muted-foreground"
         >
           Senha
         </label>
         <div className="group relative">
-          <Lock className="absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500 transition-colors group-focus-within:text-[#02e55c]" />
+          <Lock className="absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-[#02e55c]" />
           <input
             id="signup-password"
             type={showPassword ? "text" : "password"}
@@ -216,12 +216,12 @@ export function SignupForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Min. 6 caracteres"
-            className="w-full border-0 border-b-2 border-zinc-700 bg-transparent py-3 pl-7 pr-10 text-sm text-white placeholder-zinc-600 outline-none transition-colors focus:border-[#02e55c]"
+            className="w-full border-0 border-b-2 border-border bg-transparent py-3 pl-7 pr-10 text-sm text-foreground placeholder-muted-foreground outline-none transition-colors focus:border-[#02e55c]"
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-zinc-500 transition-colors hover:text-zinc-300"
+            className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-muted-foreground transition-colors hover:text-foreground"
           >
             {showPassword ? (
               <EyeOff className="h-4 w-4" />
@@ -236,12 +236,12 @@ export function SignupForm() {
       <div className="space-y-2">
         <label
           htmlFor="confirm-password"
-          className="block text-xs font-medium uppercase tracking-wider text-zinc-400"
+          className="block text-xs font-medium uppercase tracking-wider text-muted-foreground"
         >
           Confirmar Senha
         </label>
         <div className="group relative">
-          <Lock className="absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500 transition-colors group-focus-within:text-[#02e55c]" />
+          <Lock className="absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-[#02e55c]" />
           <input
             id="confirm-password"
             type={showConfirmPassword ? "text" : "password"}
@@ -249,12 +249,12 @@ export function SignupForm() {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Repita a senha"
-            className="w-full border-0 border-b-2 border-zinc-700 bg-transparent py-3 pl-7 pr-10 text-sm text-white placeholder-zinc-600 outline-none transition-colors focus:border-[#02e55c]"
+            className="w-full border-0 border-b-2 border-border bg-transparent py-3 pl-7 pr-10 text-sm text-foreground placeholder-muted-foreground outline-none transition-colors focus:border-[#02e55c]"
           />
           <button
             type="button"
             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-            className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-zinc-500 transition-colors hover:text-zinc-300"
+            className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-muted-foreground transition-colors hover:text-foreground"
           >
             {showConfirmPassword ? (
               <EyeOff className="h-4 w-4" />
@@ -272,9 +272,9 @@ export function SignupForm() {
           type="checkbox"
           checked={acceptedTerms}
           onChange={(e) => setAcceptedTerms(e.target.checked)}
-          className="mt-0.5 h-4 w-4 cursor-pointer rounded border-zinc-700 bg-transparent accent-[#02e55c]"
+          className="mt-0.5 h-4 w-4 cursor-pointer rounded border-border bg-transparent accent-[#02e55c]"
         />
-        <label htmlFor="terms" className="cursor-pointer text-xs leading-relaxed text-zinc-400">
+        <label htmlFor="terms" className="cursor-pointer text-xs leading-relaxed text-muted-foreground">
           Li e aceito os{" "}
           <Link
             href="/termos"

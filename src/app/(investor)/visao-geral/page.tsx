@@ -5,7 +5,7 @@ import {
   DollarSign,
   Wallet,
   TrendingUp,
-  BarChart3,
+  ShieldCheck,
   Bell,
   ArrowUpRight,
   ArrowDownLeft,
@@ -21,7 +21,7 @@ import {
 } from "recharts";
 import { KpiCard } from "@/components/dashboard/kpi-card";
 import { StatusBadge } from "@/components/financial/status-badge";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatCompactCurrency, formatDate } from "@/lib/utils";
 
 interface InvestorData {
   profile: {
@@ -122,23 +122,23 @@ export default function VisaoGeralPage() {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="h-8 w-48 rounded-lg bg-zinc-800/50 animate-pulse" />
+        <div className="h-8 w-48 rounded-lg bg-muted animate-pulse" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[...Array(4)].map((_, i) => (
             <div
               key={i}
-              className="h-32 rounded-2xl bg-zinc-900/40 border border-zinc-800/30 animate-pulse"
+              className="h-32 rounded-2xl bg-card border border-border animate-pulse"
             />
           ))}
         </div>
-        <div className="h-64 rounded-2xl bg-zinc-900/40 border border-zinc-800/30 animate-pulse" />
+        <div className="h-64 rounded-2xl bg-card border border-border animate-pulse" />
       </div>
     );
   }
 
   if (!data) {
     return (
-      <div className="flex items-center justify-center h-64 text-zinc-500">
+      <div className="flex items-center justify-center h-64 text-muted-foreground">
         Erro ao carregar dados. Tente novamente mais tarde.
       </div>
     );
@@ -158,10 +158,10 @@ export default function VisaoGeralPage() {
     <div className="space-y-6">
       {/* Greeting */}
       <div>
-        <h1 className="font-heading text-2xl font-bold text-zinc-100">
+        <h1 className="font-heading text-2xl font-bold text-foreground">
           Olá, {firstName}
         </h1>
-        <p className="mt-1 flex items-center gap-1.5 text-sm text-zinc-500">
+        <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
           <Calendar className="h-3.5 w-3.5" />
           {today}
         </p>
@@ -170,39 +170,61 @@ export default function VisaoGeralPage() {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
-          title="Total Investido"
-          value={formatCurrency(data.kpis.totalInvested)}
+          title="Suas Debêntures"
+          value={String(data.kpis.activeInvestments)}
           change={0}
           changeType="up"
           icon={DollarSign}
         />
         <KpiCard
+          title="Valor Investido"
+          value={formatCompactCurrency(data.kpis.totalInvested)}
+          change={0}
+          changeType="up"
+          icon={Wallet}
+        />
+        <KpiCard
           title="Saldo Atual"
-          value={formatCurrency(data.kpis.currentBalance)}
+          value={formatCompactCurrency(data.kpis.currentBalance)}
           change={profitNum}
           changeType={profitNum >= 0 ? "up" : "down"}
-          icon={Wallet}
+          icon={TrendingUp}
         />
         <KpiCard
           title="Rentabilidade"
           value={`${profitNum.toFixed(2)}%`}
           change={profitNum}
           changeType={profitNum >= 0 ? "up" : "down"}
-          icon={TrendingUp}
+          icon={ShieldCheck}
         />
-        <KpiCard
-          title="Investimentos Ativos"
-          value={String(data.kpis.activeInvestments)}
-          change={0}
-          changeType="up"
-          icon={BarChart3}
-        />
+      </div>
+
+      {/* AAA Rating & 0% Default Highlight */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 backdrop-blur p-5 flex items-center gap-4">
+          <div className="h-12 w-12 rounded-xl bg-emerald-500/10 flex items-center justify-center shrink-0">
+            <ShieldCheck className="h-6 w-6 text-emerald-400" />
+          </div>
+          <div>
+            <p className="text-sm font-heading font-semibold text-emerald-400">Todos os investimentos AAA</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Debêntures lastreadas por CCBs com garantia real imobiliária superior a 2x o valor da dívida</p>
+          </div>
+        </div>
+        <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 backdrop-blur p-5 flex items-center gap-4">
+          <div className="h-12 w-12 rounded-xl bg-emerald-500/10 flex items-center justify-center shrink-0">
+            <ShieldCheck className="h-6 w-6 text-emerald-400" />
+          </div>
+          <div>
+            <p className="text-sm font-heading font-semibold text-emerald-400">0% de inadimplência</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Histórico de zero default e zero litígios em todas as operações emitidas</p>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Mini Portfolio Chart */}
-        <div className="lg:col-span-2 bg-zinc-900/40 backdrop-blur rounded-2xl border border-zinc-800/30 p-6">
-          <h3 className="text-sm text-zinc-400 font-heading uppercase tracking-wider mb-4">
+        <div className="lg:col-span-2 bg-card backdrop-blur rounded-2xl border border-border p-6">
+          <h3 className="text-sm text-muted-foreground font-heading uppercase tracking-wider mb-4">
             Evolução da Carteira
           </h3>
           {chartData.length > 0 ? (
@@ -227,23 +249,23 @@ export default function VisaoGeralPage() {
                   dataKey="month"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#a1a1aa", fontSize: 11 }}
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#a1a1aa", fontSize: 11 }}
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
                   width={40}
                   tickFormatter={(v: number) => `${v.toFixed(1)}%`}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#18181b",
-                    border: "1px solid rgba(63,63,70,0.3)",
+                    backgroundColor: "var(--popover)",
+                    border: "1px solid var(--border)",
                     borderRadius: "0.75rem",
                     fontSize: 12,
                   }}
-                  labelStyle={{ color: "#a1a1aa" }}
+                  labelStyle={{ color: "var(--muted-foreground)" }}
                   formatter={(value) => [
                     `${Number(value).toFixed(2)}%`,
                     "Netzer",
@@ -259,7 +281,7 @@ export default function VisaoGeralPage() {
                 <Area
                   type="monotone"
                   dataKey="cdi"
-                  stroke="#52525b"
+                  stroke="var(--border)"
                   strokeWidth={1.5}
                   fill="none"
                   strokeDasharray="4 4"
@@ -267,37 +289,37 @@ export default function VisaoGeralPage() {
               </AreaChart>
             </ResponsiveContainer>
           ) : (
-            <div className="flex items-center justify-center h-[220px] text-zinc-600 text-sm">
+            <div className="flex items-center justify-center h-[220px] text-muted-foreground text-sm">
               Dados insuficientes para exibir gráfico.
             </div>
           )}
         </div>
 
         {/* Notifications */}
-        <div className="bg-zinc-900/40 backdrop-blur rounded-2xl border border-zinc-800/30 p-6">
+        <div className="bg-card backdrop-blur rounded-2xl border border-border p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm text-zinc-400 font-heading uppercase tracking-wider">
+            <h3 className="text-sm text-muted-foreground font-heading uppercase tracking-wider">
               Notificações
             </h3>
-            <Bell className="h-4 w-4 text-zinc-600" />
+            <Bell className="h-4 w-4 text-muted-foreground" />
           </div>
           {data.notifications.length === 0 ? (
-            <p className="text-sm text-zinc-600">Nenhuma notificação nova.</p>
+            <p className="text-sm text-muted-foreground">Nenhuma notificação nova.</p>
           ) : (
             <div className="space-y-3">
               {data.notifications.map((notif) => (
                 <div
                   key={notif.id}
-                  className="flex gap-3 p-3 rounded-xl bg-zinc-800/30 border border-zinc-800/20"
+                  className="flex gap-3 p-3 rounded-xl bg-muted/30 border border-border/20"
                 >
                   <div className="h-8 w-8 shrink-0 rounded-lg bg-[#02e55c]/10 flex items-center justify-center">
                     <Bell className="h-3.5 w-3.5 text-[#02e55c]" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-zinc-200 truncate">
+                    <p className="text-sm font-medium text-foreground truncate">
                       {notif.title}
                     </p>
-                    <p className="text-xs text-zinc-500 line-clamp-2">
+                    <p className="text-xs text-muted-foreground line-clamp-2">
                       {notif.message}
                     </p>
                   </div>
@@ -309,12 +331,12 @@ export default function VisaoGeralPage() {
       </div>
 
       {/* Recent Movements */}
-      <div className="bg-zinc-900/40 backdrop-blur rounded-2xl border border-zinc-800/30 p-6">
-        <h3 className="text-sm text-zinc-400 font-heading uppercase tracking-wider mb-4">
+      <div className="bg-card backdrop-blur rounded-2xl border border-border p-6">
+        <h3 className="text-sm text-muted-foreground font-heading uppercase tracking-wider mb-4">
           Movimentações Recentes
         </h3>
         {data.recentMovements.length === 0 ? (
-          <p className="text-sm text-zinc-600">
+          <p className="text-sm text-muted-foreground">
             Nenhuma movimentação encontrada.
           </p>
         ) : (
@@ -330,35 +352,35 @@ export default function VisaoGeralPage() {
               return (
                 <div
                   key={mov.id}
-                  className="flex items-center gap-4 p-3 rounded-xl hover:bg-zinc-800/30 transition-colors"
+                  className="flex items-center gap-4 p-3 rounded-xl hover:bg-muted/30 transition-colors"
                 >
                   <div
                     className={`h-10 w-10 shrink-0 rounded-xl flex items-center justify-center ${
                       isIncome
                         ? "bg-emerald-500/10 text-emerald-400"
-                        : "bg-zinc-800/60 text-zinc-400"
+                        : "bg-muted text-muted-foreground"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-zinc-200 truncate">
+                    <p className="text-sm font-medium text-foreground truncate">
                       {movementTypeLabels[mov.type] ?? mov.type}
                     </p>
-                    <p className="text-xs text-zinc-500 truncate">
+                    <p className="text-xs text-muted-foreground truncate">
                       {mov.operationName}
                     </p>
                   </div>
                   <div className="text-right shrink-0">
                     <p
                       className={`text-sm font-heading font-semibold ${
-                        isIncome ? "text-emerald-400" : "text-zinc-200"
+                        isIncome ? "text-emerald-400" : "text-foreground"
                       }`}
                     >
                       {isIncome ? "+" : "-"}{" "}
                       {formatCurrency(mov.amount)}
                     </p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-muted-foreground">
                       {formatDate(mov.dueDate)}
                     </p>
                   </div>

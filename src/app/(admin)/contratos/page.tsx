@@ -182,7 +182,7 @@ export default function ContratosPage() {
       header: "Operação",
       render: (c) =>
         c.operation ? (
-          <span className="text-zinc-400">
+          <span className="text-muted-foreground">
             {c.operation.code} — {c.operation.projectName}
           </span>
         ) : (
@@ -223,7 +223,7 @@ export default function ContratosPage() {
     {
       key: "version",
       header: "Versão",
-      render: (d) => <span className="text-zinc-400">v{d.version}</span>,
+      render: (d) => <span className="text-muted-foreground">v{d.version}</span>,
     },
     {
       key: "link",
@@ -231,13 +231,13 @@ export default function ContratosPage() {
       render: (d) => {
         if (d.operation) {
           return (
-            <span className="text-zinc-400">
+            <span className="text-muted-foreground">
               {d.operation.code} — {d.operation.projectName}
             </span>
           );
         }
         if (d.investor?.profile) {
-          return <span className="text-zinc-400">{d.investor.profile.name}</span>;
+          return <span className="text-muted-foreground">{d.investor.profile.name}</span>;
         }
         return "—";
       },
@@ -257,7 +257,7 @@ export default function ContratosPage() {
     `flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
       active
         ? "bg-emerald-600/15 text-emerald-400 border border-emerald-500/20"
-        : "text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/50"
+        : "text-muted-foreground hover:text-foreground hover:bg-muted"
     }`;
 
   return (
@@ -265,10 +265,10 @@ export default function ContratosPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-heading text-2xl font-bold text-zinc-100">
+          <h2 className="font-heading text-2xl font-bold text-foreground">
             Contratos &amp; Documentos
           </h2>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Gerencie contratos e documentos das operações.
           </p>
         </div>
@@ -283,14 +283,14 @@ export default function ContratosPage() {
 
       {/* Upload panel */}
       {showUpload && (
-        <div className="rounded-2xl border border-zinc-800/30 bg-zinc-900/40 p-6 backdrop-blur">
+        <div className="rounded-2xl border border-border bg-card p-6 backdrop-blur">
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="font-heading text-lg font-semibold text-zinc-200">
+            <h3 className="font-heading text-lg font-semibold text-foreground">
               Enviar Arquivo
             </h3>
             <button
               onClick={() => setShowUpload(false)}
-              className="rounded-lg p-1 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-300"
+              className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <X className="h-5 w-5" />
             </button>
@@ -335,19 +335,19 @@ export default function ContratosPage() {
           {/* Filters */}
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
                 placeholder="Buscar contrato..."
                 value={contractSearch}
                 onChange={(e) => setContractSearch(e.target.value)}
-                className="rounded-lg border border-zinc-800 bg-zinc-900/60 py-2 pl-9 pr-4 text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                className="rounded-lg border border-border bg-card py-2 pl-9 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
               />
             </div>
             <select
               value={contractStatus}
               onChange={(e) => setContractStatus(e.target.value)}
-              className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+              className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
             >
               {CONTRACT_STATUS_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -358,7 +358,7 @@ export default function ContratosPage() {
             <select
               value={contractType}
               onChange={(e) => setContractType(e.target.value)}
-              className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+              className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
             >
               {CONTRACT_TYPE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -370,7 +370,7 @@ export default function ContratosPage() {
 
           {/* Table */}
           {contractsLoading ? (
-            <div className="flex h-40 items-center justify-center text-zinc-500">
+            <div className="flex h-40 items-center justify-center text-muted-foreground">
               Carregando...
             </div>
           ) : (
@@ -407,19 +407,19 @@ export default function ContratosPage() {
           {/* Filters */}
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
                 placeholder="Buscar documento..."
                 value={docSearch}
                 onChange={(e) => setDocSearch(e.target.value)}
-                className="rounded-lg border border-zinc-800 bg-zinc-900/60 py-2 pl-9 pr-4 text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+                className="rounded-lg border border-border bg-card py-2 pl-9 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
               />
             </div>
             <select
               value={docCategory}
               onChange={(e) => setDocCategory(e.target.value)}
-              className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+              className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
             >
               {DOCUMENT_CATEGORY_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -431,7 +431,7 @@ export default function ContratosPage() {
 
           {/* Table */}
           {documentsLoading ? (
-            <div className="flex h-40 items-center justify-center text-zinc-500">
+            <div className="flex h-40 items-center justify-center text-muted-foreground">
               Carregando...
             </div>
           ) : (

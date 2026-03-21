@@ -63,46 +63,8 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Netzer is dark-first — the primary experience */
+/* Light mode (base) */
 :root {
-  --background: #000000;
-  --foreground: #e5e2e1;
-  --card: oklch(0.15 0 0 / 40%);
-  --card-foreground: #e5e2e1;
-  --popover: #1c1b1b;
-  --popover-foreground: #e5e2e1;
-  --primary: #02e55c;
-  --primary-foreground: #006022;
-  --secondary: #313030;
-  --secondary-foreground: #e5e2e1;
-  --muted: #1c1b1b;
-  --muted-foreground: #a1a1aa;
-  --accent: #006e28;
-  --accent-foreground: #ffffff;
-  --destructive: #ba1a1a;
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 12%);
-  --ring: #02e55c;
-  --chart-1: #02e55c;
-  --chart-2: #006e28;
-  --chart-3: #6bff84;
-  --chart-4: #5f5e5e;
-  --chart-5: #bacbb6;
-  --radius: 0.75rem;
-
-  /* Sidebar */
-  --sidebar: #000000;
-  --sidebar-foreground: #e5e2e1;
-  --sidebar-primary: #02e55c;
-  --sidebar-primary-foreground: #006022;
-  --sidebar-accent: oklch(1 0 0 / 6%);
-  --sidebar-accent-foreground: #e5e2e1;
-  --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: #02e55c;
-}
-
-/* Light mode (admin reports, print-friendly) */
-.light {
   --background: #fcf8f8;
   --foreground: #1c1b1b;
   --card: #ffffff;
@@ -126,7 +88,9 @@
   --chart-3: #6bff84;
   --chart-4: #5f5e5e;
   --chart-5: #bacbb6;
+  --radius: 0.75rem;
 
+  /* Sidebar */
   --sidebar: #ffffff;
   --sidebar-foreground: #1c1b1b;
   --sidebar-primary: #006e28;
@@ -135,6 +99,43 @@
   --sidebar-accent-foreground: #1c1b1b;
   --sidebar-border: #e5e2e1;
   --sidebar-ring: #006e28;
+}
+
+/* Dark mode — Netzer's primary experience */
+.dark {
+  --background: #000000;
+  --foreground: #e5e2e1;
+  --card: oklch(0.15 0 0 / 40%);
+  --card-foreground: #e5e2e1;
+  --popover: #1c1b1b;
+  --popover-foreground: #e5e2e1;
+  --primary: #02e55c;
+  --primary-foreground: #006022;
+  --secondary: #313030;
+  --secondary-foreground: #e5e2e1;
+  --muted: #1c1b1b;
+  --muted-foreground: #a1a1aa;
+  --accent: #006e28;
+  --accent-foreground: #ffffff;
+  --destructive: #ba1a1a;
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: #02e55c;
+  --chart-1: #02e55c;
+  --chart-2: #006e28;
+  --chart-3: #6bff84;
+  --chart-4: #5f5e5e;
+  --chart-5: #bacbb6;
+
+  /* Sidebar */
+  --sidebar: #000000;
+  --sidebar-foreground: #e5e2e1;
+  --sidebar-primary: #02e55c;
+  --sidebar-primary-foreground: #006022;
+  --sidebar-accent: oklch(1 0 0 / 6%);
+  --sidebar-accent-foreground: #e5e2e1;
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: #02e55c;
 }
 
 @layer base {
@@ -157,13 +158,13 @@
 
 /* Glassmorphism utility */
 .glass {
-  background: oklch(0.15 0 0 / 40%);
+  background: var(--card);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #000000; }
-::-webkit-scrollbar-thumb { background: #1c1b1b; border-radius: 10px; }
-::-webkit-scrollbar-thumb:hover { background: #02e55c; }
+::-webkit-scrollbar-track { background: var(--background); }
+::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary); }

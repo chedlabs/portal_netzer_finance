@@ -126,7 +126,7 @@ export function FileUpload({
             ? "border-red-500/40 bg-red-500/5"
             : state === "success"
             ? "border-emerald-500/40 bg-emerald-500/5"
-            : "cursor-pointer border-zinc-700 bg-zinc-900/40 hover:border-zinc-600 hover:bg-zinc-900/60"
+            : "cursor-pointer border-border bg-card hover:border-border hover:bg-card"
         )}
       >
         <input
@@ -139,12 +139,12 @@ export function FileUpload({
 
         {state === "idle" && (
           <>
-            <Upload className="mb-3 h-8 w-8 text-zinc-500" />
-            <p className="text-sm text-zinc-300">
+            <Upload className="mb-3 h-8 w-8 text-muted-foreground" />
+            <p className="text-sm text-foreground">
               Arraste um arquivo ou{" "}
               <span className="font-medium text-emerald-400">clique para selecionar</span>
             </p>
-            <p className="mt-1 text-xs text-zinc-600">
+            <p className="mt-1 text-xs text-muted-foreground">
               {accept.replace(/\./g, "").toUpperCase()} — Máx{" "}
               {(maxSize / (1024 * 1024)).toFixed(0)}MB
             </p>
@@ -154,14 +154,14 @@ export function FileUpload({
         {state === "uploading" && (
           <>
             <Loader2 className="mb-3 h-8 w-8 animate-spin text-emerald-400" />
-            <p className="text-sm text-zinc-300">Enviando {fileName}...</p>
-            <div className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-zinc-800">
+            <p className="text-sm text-foreground">Enviando {fileName}...</p>
+            <div className="mt-3 h-1.5 w-48 overflow-hidden rounded-full bg-muted">
               <div
                 className="h-full rounded-full bg-emerald-500 transition-all duration-300"
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <p className="mt-1 text-xs text-zinc-500">{progress}%</p>
+            <p className="mt-1 text-xs text-muted-foreground">{progress}%</p>
           </>
         )}
 
@@ -169,8 +169,8 @@ export function FileUpload({
           <>
             <CheckCircle className="mb-3 h-8 w-8 text-emerald-400" />
             <div className="flex items-center gap-2">
-              <FileIcon className="h-4 w-4 text-zinc-400" />
-              <p className="text-sm text-zinc-300">{fileName}</p>
+              <FileIcon className="h-4 w-4 text-muted-foreground" />
+              <p className="text-sm text-foreground">{fileName}</p>
             </div>
             <p className="mt-1 text-xs text-emerald-400">Upload concluído</p>
             <button
@@ -178,7 +178,7 @@ export function FileUpload({
                 e.stopPropagation();
                 reset();
               }}
-              className="mt-3 text-xs text-zinc-500 underline hover:text-zinc-300"
+              className="mt-3 text-xs text-muted-foreground underline hover:text-foreground"
             >
               Enviar outro arquivo
             </button>
@@ -194,7 +194,7 @@ export function FileUpload({
                 e.stopPropagation();
                 reset();
               }}
-              className="mt-3 text-xs text-zinc-500 underline hover:text-zinc-300"
+              className="mt-3 text-xs text-muted-foreground underline hover:text-foreground"
             >
               Tentar novamente
             </button>

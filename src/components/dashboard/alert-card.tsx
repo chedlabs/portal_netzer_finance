@@ -43,7 +43,7 @@ export function AlertCard({ title, message, type, time }: AlertCardProps) {
   return (
     <div
       className={cn(
-        "bg-zinc-900/40 backdrop-blur rounded-2xl border border-zinc-800/30 border-l-4 p-4",
+        "bg-card backdrop-blur rounded-2xl border border-border border-l-4 p-4",
         config.borderColor
       )}
     >
@@ -51,12 +51,12 @@ export function AlertCard({ title, message, type, time }: AlertCardProps) {
         <Icon className={cn("h-5 w-5 mt-0.5 shrink-0", config.iconColor)} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-heading font-medium text-white truncate">
+            <p className="text-sm font-heading font-medium text-foreground truncate">
               {title}
             </p>
-            <span className="text-xs text-zinc-500 shrink-0">{time}</span>
+            <span className="text-xs text-muted-foreground shrink-0">{time}</span>
           </div>
-          <p className="text-xs text-zinc-400 mt-1 line-clamp-2">{message}</p>
+          <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{message}</p>
         </div>
       </div>
     </div>

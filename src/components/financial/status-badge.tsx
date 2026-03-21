@@ -19,10 +19,10 @@ const statusStyles: Record<string, string> = {
   REJECTED: "bg-red-500/15 text-red-400 border-red-500/20",
   CANCELLED: "bg-red-500/15 text-red-400 border-red-500/20",
   // Zinc
-  SETTLED: "bg-zinc-500/15 text-zinc-400 border-zinc-500/20",
+  SETTLED: "bg-muted text-muted-foreground border-border",
 };
 
-const fallbackStyle = "bg-zinc-500/15 text-zinc-400 border-zinc-500/20";
+const fallbackStyle = "bg-muted text-muted-foreground border-border";
 
 interface StatusBadgeProps {
   status: string;

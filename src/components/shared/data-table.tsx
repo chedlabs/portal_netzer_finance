@@ -50,7 +50,7 @@ export function DataTable<T extends Record<string, unknown>>({
   function renderSortIcon(col: Column<T>) {
     if (!col.sortable) return null;
     if (sortKey !== col.key) {
-      return <ChevronsUpDown className="ml-1 inline h-3.5 w-3.5 text-zinc-600" />;
+      return <ChevronsUpDown className="ml-1 inline h-3.5 w-3.5 text-muted-foreground" />;
     }
     return sortDir === "asc" ? (
       <ChevronUp className="ml-1 inline h-3.5 w-3.5 text-emerald-400" />
@@ -60,15 +60,15 @@ export function DataTable<T extends Record<string, unknown>>({
   }
 
   return (
-    <div className="w-full overflow-x-auto rounded-2xl border border-zinc-800/30 bg-zinc-900/40 backdrop-blur">
+    <div className="w-full overflow-x-auto rounded-2xl border border-border bg-card backdrop-blur">
       <table className="w-full min-w-[640px] text-sm">
         <thead>
-          <tr className="border-b border-zinc-800/50">
+          <tr className="border-b border-border">
             {columns.map((col) => (
               <th
                 key={col.key}
-                className={`px-4 py-3 text-left font-medium text-zinc-400 ${
-                  col.sortable ? "cursor-pointer select-none hover:text-zinc-200" : ""
+                className={`px-4 py-3 text-left font-medium text-muted-foreground ${
+                  col.sortable ? "cursor-pointer select-none hover:text-foreground" : ""
                 }`}
                 onClick={() => col.sortable && handleSort(col.key)}
               >
@@ -83,7 +83,7 @@ export function DataTable<T extends Record<string, unknown>>({
             <tr>
               <td
                 colSpan={columns.length}
-                className="px-4 py-12 text-center text-zinc-500"
+                className="px-4 py-12 text-center text-muted-foreground"
               >
                 {emptyMessage}
               </td>
@@ -92,13 +92,13 @@ export function DataTable<T extends Record<string, unknown>>({
             data.map((item, idx) => (
               <tr
                 key={(item.id as string) ?? idx}
-                className={`border-b border-zinc-800/20 transition-colors hover:bg-zinc-800/30 ${
+                className={`border-b border-border/20 transition-colors hover:bg-muted/30 ${
                   onRowClick ? "cursor-pointer" : ""
                 }`}
                 onClick={() => onRowClick?.(item)}
               >
                 {columns.map((col) => (
-                  <td key={col.key} className="px-4 py-3 text-zinc-200">
+                  <td key={col.key} className="px-4 py-3 text-foreground">
                     {col.render
                       ? col.render(item)
                       : (item[col.key] as React.ReactNode) ?? "—"}
@@ -111,8 +111,8 @@ export function DataTable<T extends Record<string, unknown>>({
       </table>
 
       {pagination && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-zinc-800/50 px-4 py-3">
-          <span className="text-xs text-zinc-500">
+        <div className="flex items-center justify-between border-t border-border px-4 py-3">
+          <span className="text-xs text-muted-foreground">
             Mostrando {(pagination.page - 1) * pagination.limit + 1}–
             {Math.min(pagination.page * pagination.limit, pagination.total)} de{" "}
             {pagination.total}
@@ -121,17 +121,17 @@ export function DataTable<T extends Record<string, unknown>>({
             <button
               disabled={pagination.page <= 1}
               onClick={() => onPageChange?.(pagination.page - 1)}
-              className="rounded-lg border border-zinc-700 p-1.5 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200 disabled:opacity-40 disabled:hover:bg-transparent"
+              className="rounded-lg border border-border p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
-            <span className="text-xs text-zinc-400">
+            <span className="text-xs text-muted-foreground">
               {pagination.page} / {pagination.totalPages}
             </span>
             <button
               disabled={pagination.page >= pagination.totalPages}
               onClick={() => onPageChange?.(pagination.page + 1)}
-              className="rounded-lg border border-zinc-700 p-1.5 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200 disabled:opacity-40 disabled:hover:bg-transparent"
+              className="rounded-lg border border-border p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

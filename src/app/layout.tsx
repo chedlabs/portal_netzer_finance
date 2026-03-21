@@ -28,7 +28,8 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${spaceGrotesk.variable} ${inter.variable} dark`}
+      className={`${spaceGrotesk.variable} ${inter.variable}`}
+      suppressHydrationWarning
     >
       <body className="min-h-screen">
         <Providers>{children}</Providers>

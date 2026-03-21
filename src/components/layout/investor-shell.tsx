@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Wallet,
@@ -14,18 +15,29 @@ import {
   LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
 import { Header } from "./header";
 import { MobileNav } from "./mobile-nav";
+import type { UserProfile } from "@/lib/auth";
 
 const navItems = [
-  { label: "Vis\u00e3o Geral", href: "/visao-geral", icon: LayoutDashboard },
+  { label: "Visão Geral", href: "/visao-geral", icon: LayoutDashboard },
   { label: "Minha Carteira", href: "/minha-carteira", icon: Wallet },
   { label: "Benchmarks", href: "/benchmarks", icon: TrendingUp },
   { label: "Extratos", href: "/extratos", icon: Receipt },
-  { label: "Relat\u00f3rios", href: "/meus-relatorios", icon: FileBarChart },
+  { label: "Relatórios", href: "/meus-relatorios", icon: FileBarChart },
   { label: "Documentos", href: "/documentos", icon: FolderOpen },
   { label: "Perfil", href: "/perfil", icon: User },
 ];
+
+function getInitials(name: string): string {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+}
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -42,14 +54,14 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
             className={cn(
               "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200",
               isActive
-                ? "bg-[#02e55c]/10 text-[#02e55c] shadow-2xl shadow-black/50"
-                : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40"
+                ? "bg-primary/10 text-primary shadow-2xl shadow-black/50"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
             )}
           >
             <item.icon
               className={cn(
                 "h-5 w-5 shrink-0",
-                isActive ? "text-[#02e55c]" : "text-zinc-500"
+                isActive ? "text-primary" : "text-muted-foreground"
               )}
             />
             {item.label}
@@ -60,22 +72,31 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function UserBlock() {
+function UserBlock({ user }: { user: UserProfile }) {
+  const router = useRouter();
+
+  async function handleLogout() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push("/login");
+  }
+
   return (
-    <div className="px-3 py-4 border-t border-zinc-800/50">
+    <div className="px-3 py-4 border-t border-border">
       <div className="flex items-center gap-3 px-3 py-2">
-        <div className="h-9 w-9 rounded-xl bg-zinc-800 flex items-center justify-center text-sm font-semibold text-zinc-300">
-          IN
+        <div className="h-9 w-9 rounded-xl bg-muted flex items-center justify-center text-sm font-semibold text-muted-foreground">
+          {getInitials(user.name)}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-zinc-200 truncate">
-            Investidor
+          <p className="text-sm font-medium text-foreground truncate">
+            {user.name}
           </p>
-          <p className="text-xs text-zinc-500 truncate">Pessoa F\u00edsica</p>
+          <p className="text-xs text-muted-foreground truncate">Investidor</p>
         </div>
         <button
           type="button"
-          className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800/60 transition-colors"
+          onClick={handleLogout}
+          className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-muted/60 transition-colors"
           aria-label="Sair"
         >
           <LogOut className="h-4 w-4" />
@@ -85,7 +106,27 @@ function UserBlock() {
   );
 }
 
-export function InvestorShell({ children }: { children: React.ReactNode }) {
+function LogoBlock({ className }: { className?: string }) {
+  return (
+    <div className={cn("px-5 py-6", className)}>
+      <Image
+        src="/logo_netzer_escrito.png"
+        alt="Netzer Finance"
+        width={200}
+        height={50}
+        className="h-14 w-auto dark:brightness-100 brightness-0"
+        priority
+      />
+    </div>
+  );
+}
+
+interface InvestorShellProps {
+  children: React.ReactNode;
+  user: UserProfile;
+}
+
+export function InvestorShell({ children, user }: InvestorShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -94,33 +135,19 @@ export function InvestorShell({ children }: { children: React.ReactNode }) {
       <aside
         className={cn(
           "hidden lg:flex flex-col w-64 h-screen shrink-0",
-          "bg-zinc-950/80 backdrop-blur-xl border-r border-zinc-800/50"
+          "bg-sidebar backdrop-blur-xl border-r border-sidebar-border"
         )}
       >
-        <div className="flex flex-col gap-0.5 px-6 py-6">
-          <span className="font-heading text-xl font-bold tracking-tight text-[#02e55c]">
-            Netzer
-          </span>
-          <span className="text-xs font-medium tracking-widest uppercase text-zinc-500">
-            Finance
-          </span>
-        </div>
+        <LogoBlock />
         <NavLinks />
-        <UserBlock />
+        <UserBlock user={user} />
       </aside>
 
       {/* Mobile drawer */}
       <MobileNav open={mobileOpen} onClose={() => setMobileOpen(false)}>
-        <div className="flex flex-col gap-0.5 px-6 pb-4">
-          <span className="font-heading text-xl font-bold tracking-tight text-[#02e55c]">
-            Netzer
-          </span>
-          <span className="text-xs font-medium tracking-widest uppercase text-zinc-500">
-            Finance
-          </span>
-        </div>
+        <LogoBlock className="pb-4" />
         <NavLinks onNavigate={() => setMobileOpen(false)} />
-        <UserBlock />
+        <UserBlock user={user} />
       </MobileNav>
 
       {/* Main content area */}

@@ -82,8 +82,8 @@ export default function InvestidoresPage() {
       sortable: true,
       render: (inv) => (
         <div>
-          <p className="text-zinc-200">{inv.profile.name}</p>
-          <p className="text-xs text-zinc-500">{inv.profile.email}</p>
+          <p className="text-foreground">{inv.profile.name}</p>
+          <p className="text-xs text-muted-foreground">{inv.profile.email}</p>
         </div>
       ),
     },
@@ -121,10 +121,10 @@ export default function InvestidoresPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-heading text-2xl font-bold text-zinc-100">
+          <h2 className="font-heading text-2xl font-bold text-foreground">
             Investidores
           </h2>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Gerencie investidores e seus perfis.
           </p>
         </div>
@@ -137,19 +137,19 @@ export default function InvestidoresPage() {
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
             placeholder="Buscar investidor..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="rounded-lg border border-zinc-800 bg-zinc-900/60 py-2 pl-9 pr-4 text-sm text-zinc-200 placeholder:text-zinc-600 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+            className="rounded-lg border border-border bg-card py-2 pl-9 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
           />
         </div>
         <select
           value={kycStatus}
           onChange={(e) => setKycStatus(e.target.value)}
-          className="rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-200 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
+          className="rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600"
         >
           {KYC_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -161,7 +161,7 @@ export default function InvestidoresPage() {
 
       {/* Table */}
       {loading ? (
-        <div className="flex h-40 items-center justify-center text-zinc-500">
+        <div className="flex h-40 items-center justify-center text-muted-foreground">
           Carregando...
         </div>
       ) : (

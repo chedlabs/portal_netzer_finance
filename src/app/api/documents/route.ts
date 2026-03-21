@@ -38,7 +38,11 @@ export async function GET(request: NextRequest) {
         orderBy: { createdAt: "desc" },
         include: {
           operation: {
-            select: { code: true, projectName: true },
+            select: {
+            code: true,
+            projectName: true,
+            borrower: { select: { name: true, type: true } },
+          },
           },
           investor: {
             select: {
@@ -76,7 +80,7 @@ export async function GET(request: NextRequest) {
 // ---------------------------------------------------------------------------
 const createDocumentSchema = z.object({
   title: z.string().min(1),
-  category: z.enum(["KYC", "REPORT", "INSTITUTIONAL", "PROJECT", "STATEMENT"]),
+  category: z.enum(["KYC", "REPORT", "INSTITUTIONAL", "PROJECT", "STATEMENT", "CCB", "DEBENTURE_TERM"]),
   storagePath: z.string().min(1),
   version: z.number().int().positive().optional().default(1),
   operationId: z.string().uuid().optional(),
@@ -93,7 +97,11 @@ export async function POST(request: NextRequest) {
       data: parsed,
       include: {
         operation: {
-          select: { code: true, projectName: true },
+          select: {
+            code: true,
+            projectName: true,
+            borrower: { select: { name: true, type: true } },
+          },
         },
         investor: {
           select: {

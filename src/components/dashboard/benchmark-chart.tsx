@@ -35,16 +35,16 @@ function CustomTooltip({
   if (!active || !payload?.length) return null;
 
   return (
-    <div className="bg-zinc-900 border border-zinc-800/30 rounded-xl px-4 py-3 shadow-lg">
-      <p className="text-xs text-zinc-400 mb-2">{label}</p>
+    <div className="bg-popover border border-border rounded-xl px-4 py-3 shadow-lg">
+      <p className="text-xs text-muted-foreground mb-2">{label}</p>
       {payload.map((entry) => (
         <div key={entry.name} className="flex items-center gap-2 text-sm">
           <span
             className="h-2 w-2 rounded-full"
             style={{ backgroundColor: entry.color }}
           />
-          <span className="text-zinc-400">{entry.name}:</span>
-          <span className="font-heading font-medium text-white">
+          <span className="text-muted-foreground">{entry.name}:</span>
+          <span className="font-heading font-medium text-foreground">
             {formatPercentage(entry.value)}
           </span>
         </div>
@@ -55,23 +55,23 @@ function CustomTooltip({
 
 export function BenchmarkChart({ data }: BenchmarkChartProps) {
   return (
-    <div className="bg-zinc-900/40 backdrop-blur rounded-2xl p-6 border border-zinc-800/30">
-      <h3 className="text-sm text-zinc-400 font-heading uppercase tracking-wider mb-6">
+    <div className="bg-card backdrop-blur rounded-2xl p-6 border border-border">
+      <h3 className="text-sm text-muted-foreground font-heading uppercase tracking-wider mb-6">
         Rentabilidade vs Benchmarks
       </h3>
       <ResponsiveContainer width="100%" height={300}>
         <LineChart data={data} margin={{ top: 5, right: 10, left: 10, bottom: 0 }}>
-          <CartesianGrid stroke="#27272a" strokeDasharray="3 3" vertical={false} />
+          <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
           <XAxis
             dataKey="month"
             axisLine={false}
             tickLine={false}
-            tick={{ fill: "#a1a1aa", fontSize: 12 }}
+            tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
           />
           <YAxis
             axisLine={false}
             tickLine={false}
-            tick={{ fill: "#a1a1aa", fontSize: 12 }}
+            tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
             tickFormatter={(v: number) => formatPercentage(v)}
             width={60}
           />
@@ -80,7 +80,7 @@ export function BenchmarkChart({ data }: BenchmarkChartProps) {
             verticalAlign="bottom"
             iconType="circle"
             iconSize={8}
-            wrapperStyle={{ paddingTop: 16, fontSize: 12, color: "#a1a1aa" }}
+            wrapperStyle={{ paddingTop: 16, fontSize: 12, color: "var(--muted-foreground)" }}
           />
           <Line
             type="monotone"
@@ -95,19 +95,19 @@ export function BenchmarkChart({ data }: BenchmarkChartProps) {
             type="monotone"
             dataKey="cdi"
             name="CDI"
-            stroke="#a1a1aa"
+            stroke="var(--muted-foreground)"
             strokeWidth={2}
             dot={false}
-            activeDot={{ r: 4, fill: "#a1a1aa" }}
+            activeDot={{ r: 4, fill: "var(--muted-foreground)" }}
           />
           <Line
             type="monotone"
             dataKey="poupanca"
-            name="Poupan\u00e7a"
-            stroke="#52525b"
+            name="Poupança"
+            stroke="var(--border)"
             strokeWidth={2}
             dot={false}
-            activeDot={{ r: 4, fill: "#52525b" }}
+            activeDot={{ r: 4, fill: "var(--muted-foreground)" }}
           />
         </LineChart>
       </ResponsiveContainer>

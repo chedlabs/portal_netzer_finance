@@ -37,16 +37,16 @@ function CustomTooltip({
   if (!active || !payload?.length) return null;
 
   return (
-    <div className="bg-zinc-900 border border-zinc-800/30 rounded-xl px-4 py-3 shadow-lg">
-      <p className="text-xs text-zinc-400 mb-2">{label}</p>
+    <div className="bg-card border border-border rounded-xl px-4 py-3 shadow-lg">
+      <p className="text-xs text-muted-foreground mb-2">{label}</p>
       {payload.map((entry) => (
         <div key={entry.name} className="flex items-center gap-2 text-sm">
           <span
             className="h-2 w-2 rounded-full"
             style={{ backgroundColor: entry.color }}
           />
-          <span className="text-zinc-400">{entry.name}:</span>
-          <span className="font-heading font-medium text-white">
+          <span className="text-muted-foreground">{entry.name}:</span>
+          <span className="font-heading font-medium text-foreground">
             {formatPercentage(entry.value)}
           </span>
         </div>
@@ -123,16 +123,16 @@ export default function BenchmarksPage() {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="h-8 w-48 rounded-lg bg-zinc-800/50 animate-pulse" />
+        <div className="h-8 w-48 rounded-lg bg-muted animate-pulse" />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[...Array(3)].map((_, i) => (
             <div
               key={i}
-              className="h-24 rounded-2xl bg-zinc-900/40 border border-zinc-800/30 animate-pulse"
+              className="h-24 rounded-2xl bg-card border border-border animate-pulse"
             />
           ))}
         </div>
-        <div className="h-[400px] rounded-2xl bg-zinc-900/40 border border-zinc-800/30 animate-pulse" />
+        <div className="h-[400px] rounded-2xl bg-card border border-border animate-pulse" />
       </div>
     );
   }
@@ -141,10 +141,10 @@ export default function BenchmarksPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="font-heading text-2xl font-bold text-zinc-100">
+        <h1 className="font-heading text-2xl font-bold text-foreground">
           Benchmarks
         </h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-muted-foreground">
           Compare a rentabilidade Netzer com os principais indicadores do
           mercado.
         </p>
@@ -152,13 +152,13 @@ export default function BenchmarksPage() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-zinc-900/40 backdrop-blur rounded-2xl border border-zinc-800/30 p-5">
+        <div className="bg-card backdrop-blur rounded-2xl border border-border p-5">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-[#02e55c]/10 flex items-center justify-center">
               <TrendingUp className="h-5 w-5 text-[#02e55c]" />
             </div>
             <div>
-              <p className="text-xs text-zinc-500 uppercase tracking-wider">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">
                 Netzer Acumulado
               </p>
               <p className="text-xl font-heading font-bold text-[#02e55c]">
@@ -168,29 +168,29 @@ export default function BenchmarksPage() {
             </div>
           </div>
         </div>
-        <div className="bg-zinc-900/40 backdrop-blur rounded-2xl border border-zinc-800/30 p-5">
+        <div className="bg-card backdrop-blur rounded-2xl border border-border p-5">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-zinc-800/60 flex items-center justify-center">
-              <BarChart3 className="h-5 w-5 text-zinc-400" />
+            <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center">
+              <BarChart3 className="h-5 w-5 text-muted-foreground" />
             </div>
             <div>
-              <p className="text-xs text-zinc-500 uppercase tracking-wider">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">
                 CDI Acumulado
               </p>
-              <p className="text-xl font-heading font-bold text-zinc-300">
+              <p className="text-xl font-heading font-bold text-foreground">
                 {cdiAccum >= 0 ? "+" : ""}
                 {formatPercentage(cdiAccum)}
               </p>
             </div>
           </div>
         </div>
-        <div className="bg-zinc-900/40 backdrop-blur rounded-2xl border border-zinc-800/30 p-5">
+        <div className="bg-card backdrop-blur rounded-2xl border border-border p-5">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
               <Award className="h-5 w-5 text-emerald-400" />
             </div>
             <div>
-              <p className="text-xs text-zinc-500 uppercase tracking-wider">
+              <p className="text-xs text-muted-foreground uppercase tracking-wider">
                 Alpha
               </p>
               <p
@@ -207,12 +207,12 @@ export default function BenchmarksPage() {
       </div>
 
       {/* Chart */}
-      <div className="bg-zinc-900/40 backdrop-blur rounded-2xl border border-zinc-800/30 p-6">
+      <div className="bg-card backdrop-blur rounded-2xl border border-border p-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-          <h3 className="text-sm text-zinc-400 font-heading uppercase tracking-wider">
+          <h3 className="text-sm text-muted-foreground font-heading uppercase tracking-wider">
             Rentabilidade vs Benchmarks
           </h3>
-          <div className="flex gap-1 p-1 rounded-xl bg-zinc-800/60">
+          <div className="flex gap-1 p-1 rounded-xl bg-muted">
             {periods.map((p) => (
               <button
                 key={p.key}
@@ -220,7 +220,7 @@ export default function BenchmarksPage() {
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                   period === p.key
                     ? "bg-[#02e55c]/15 text-[#02e55c]"
-                    : "text-zinc-500 hover:text-zinc-300"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {p.label}
@@ -236,7 +236,7 @@ export default function BenchmarksPage() {
               margin={{ top: 5, right: 10, left: 10, bottom: 0 }}
             >
               <CartesianGrid
-                stroke="#27272a"
+                stroke="var(--border)"
                 strokeDasharray="3 3"
                 vertical={false}
               />
@@ -244,12 +244,12 @@ export default function BenchmarksPage() {
                 dataKey="label"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#a1a1aa", fontSize: 12 }}
+                tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
               />
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#a1a1aa", fontSize: 12 }}
+                tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
                 tickFormatter={(v: number) => formatPercentage(v)}
                 width={60}
               />
@@ -261,7 +261,7 @@ export default function BenchmarksPage() {
                 wrapperStyle={{
                   paddingTop: 16,
                   fontSize: 12,
-                  color: "#a1a1aa",
+                  color: "var(--muted-foreground)",
                 }}
               />
               <Line
@@ -277,19 +277,19 @@ export default function BenchmarksPage() {
                 type="monotone"
                 dataKey="cdi"
                 name="CDI"
-                stroke="#a1a1aa"
+                stroke="var(--muted-foreground)"
                 strokeWidth={2}
                 dot={false}
-                activeDot={{ r: 4, fill: "#a1a1aa" }}
+                activeDot={{ r: 4, fill: "var(--muted-foreground)" }}
               />
               <Line
                 type="monotone"
                 dataKey="poupanca"
                 name="Poupança"
-                stroke="#52525b"
+                stroke="var(--border)"
                 strokeWidth={2}
                 dot={false}
-                activeDot={{ r: 4, fill: "#52525b" }}
+                activeDot={{ r: 4, fill: "var(--muted-foreground)" }}
               />
               <Line
                 type="monotone"
@@ -304,7 +304,7 @@ export default function BenchmarksPage() {
             </LineChart>
           </ResponsiveContainer>
         ) : (
-          <div className="flex items-center justify-center h-[380px] text-zinc-600 text-sm">
+          <div className="flex items-center justify-center h-[380px] text-muted-foreground text-sm">
             Dados insuficientes para exibir gráfico.
           </div>
         )}
@@ -312,29 +312,29 @@ export default function BenchmarksPage() {
 
       {/* Monthly Data Table */}
       {filteredData.length > 0 && (
-        <div className="bg-zinc-900/40 backdrop-blur rounded-2xl border border-zinc-800/30 overflow-hidden">
+        <div className="bg-card backdrop-blur rounded-2xl border border-border overflow-hidden">
           <div className="p-6 pb-0">
-            <h3 className="text-sm text-zinc-400 font-heading uppercase tracking-wider">
+            <h3 className="text-sm text-muted-foreground font-heading uppercase tracking-wider">
               Dados Mensais
             </h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[500px] text-sm">
               <thead>
-                <tr className="border-b border-zinc-800/50">
-                  <th className="px-6 py-3 text-left font-medium text-zinc-400">
+                <tr className="border-b border-border">
+                  <th className="px-6 py-3 text-left font-medium text-muted-foreground">
                     Período
                   </th>
-                  <th className="px-4 py-3 text-right font-medium text-zinc-400">
+                  <th className="px-4 py-3 text-right font-medium text-muted-foreground">
                     Netzer
                   </th>
-                  <th className="px-4 py-3 text-right font-medium text-zinc-400">
+                  <th className="px-4 py-3 text-right font-medium text-muted-foreground">
                     CDI
                   </th>
-                  <th className="px-4 py-3 text-right font-medium text-zinc-400">
+                  <th className="px-4 py-3 text-right font-medium text-muted-foreground">
                     Poupança
                   </th>
-                  <th className="px-4 py-3 text-right font-medium text-zinc-400">
+                  <th className="px-4 py-3 text-right font-medium text-muted-foreground">
                     Alpha
                   </th>
                 </tr>
@@ -345,16 +345,16 @@ export default function BenchmarksPage() {
                   return (
                     <tr
                       key={d.month}
-                      className="border-b border-zinc-800/20 hover:bg-zinc-800/30 transition-colors"
+                      className="border-b border-border/20 hover:bg-muted/30 transition-colors"
                     >
-                      <td className="px-6 py-3 text-zinc-200">{d.label}</td>
+                      <td className="px-6 py-3 text-foreground">{d.label}</td>
                       <td className="px-4 py-3 text-right font-heading font-medium text-[#02e55c]">
                         {formatPercentage(d.netzer)}
                       </td>
-                      <td className="px-4 py-3 text-right text-zinc-300">
+                      <td className="px-4 py-3 text-right text-foreground">
                         {formatPercentage(d.cdi)}
                       </td>
-                      <td className="px-4 py-3 text-right text-zinc-400">
+                      <td className="px-4 py-3 text-right text-muted-foreground">
                         {formatPercentage(d.poupanca)}
                       </td>
                       <td

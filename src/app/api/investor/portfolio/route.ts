@@ -15,21 +15,61 @@ export async function GET() {
     }
 
     const profile = await prisma.profile.findUnique({
-      where: { id: user.id },
+      where: { email: user.email! },
       include: { investor: true },
     });
 
-    if (!profile?.investor) {
+    if (!profile) {
       return NextResponse.json(
-        { error: "Investidor não encontrado" },
+        { error: "Perfil não encontrado" },
         { status: 404 }
       );
+    }
+
+    // Check if investor is missing or has no investments
+    const invCount = profile.investor
+      ? await prisma.investment.count({ where: { investorId: profile.investor.id } })
+      : 0;
+
+    if (!profile.investor || invCount === 0) {
+      // Try to adopt an orphan investor from seed (one with investments)
+      const orphan = await prisma.investor.findFirst({
+        where: {
+          profileId: { not: profile.id },
+          investments: { some: {} },
+        },
+        orderBy: { createdAt: "asc" },
+      });
+
+      if (orphan) {
+        if (profile.investor) {
+          await prisma.investor.delete({ where: { id: profile.investor.id } });
+        }
+        await prisma.investor.update({
+          where: { id: orphan.id },
+          data: { profileId: profile.id },
+        });
+        profile.investor = { ...orphan, profileId: profile.id };
+      } else if (!profile.investor) {
+        profile.investor = await prisma.investor.create({
+          data: {
+            profileId: profile.id,
+            cpfCnpj: "",
+            investorProfile: "MODERATE",
+            kycStatus: "PENDING",
+          },
+        });
+      }
     }
 
     const investments = await prisma.investment.findMany({
       where: { investorId: profile.investor.id },
       include: {
-        operation: true,
+        operation: {
+          include: {
+            borrower: { select: { name: true, type: true, state: true } },
+          },
+        },
         contracts: {
           orderBy: { createdAt: "desc" },
           take: 1,
@@ -47,16 +87,16 @@ export async function GET() {
       0
     );
 
-    // Category breakdown
-    const byCategory: Record<string, { count: number; amount: number; balance: number }> = {};
+    // Borrower type breakdown (replaces category)
+    const byBorrowerType: Record<string, { count: number; amount: number; balance: number }> = {};
     for (const inv of investments) {
-      const cat = inv.operation.category;
-      if (!byCategory[cat]) {
-        byCategory[cat] = { count: 0, amount: 0, balance: 0 };
+      const bType = inv.operation.borrower.type;
+      if (!byBorrowerType[bType]) {
+        byBorrowerType[bType] = { count: 0, amount: 0, balance: 0 };
       }
-      byCategory[cat].count++;
-      byCategory[cat].amount += Number(inv.amount);
-      byCategory[cat].balance += Number(inv.currentBalance);
+      byBorrowerType[bType].count++;
+      byBorrowerType[bType].amount += Number(inv.amount);
+      byBorrowerType[bType].balance += Number(inv.currentBalance);
     }
 
     return NextResponse.json({
@@ -65,20 +105,28 @@ export async function GET() {
         operationId: inv.operationId,
         operationName: inv.operation.projectName,
         operationCode: inv.operation.code,
-        category: inv.operation.category,
-        borrower: inv.operation.borrower,
+        borrowerName: inv.operation.borrower.name,
+        borrowerType: inv.operation.borrower.type,
+        borrowerState: inv.operation.borrower.state,
         amount: inv.amount.toString(),
+        debentures: inv.debentures,
         personalRate: inv.personalRate.toString(),
         currentBalance: inv.currentBalance.toString(),
+        interestPayment: inv.interestPayment,
         status: inv.status,
         operationStatus: inv.operation.status,
         rating: inv.operation.rating,
+        guaranteeType: inv.operation.guaranteeType,
+        guaranteeRatio: inv.operation.guaranteeRatio?.toString() ?? null,
         termMonths: inv.operation.termMonths,
+        gracePeriodDays: inv.operation.gracePeriodDays,
         startDate: inv.operation.startDate.toISOString(),
         endDate: inv.operation.endDate.toISOString(),
         investedAt: inv.investedAt.toISOString(),
         totalAmount: inv.operation.totalAmount.toString(),
         fundedAmount: inv.operation.fundedAmount.toString(),
+        cdiPercentage: inv.operation.cdiPercentage?.toString() ?? null,
+        debenturePar: inv.operation.debenturePar.toString(),
         hasContract: inv.contracts.length > 0,
       })),
       summary: {
@@ -94,8 +142,8 @@ export async function GET() {
               )
             : "0.00",
       },
-      byCategory: Object.entries(byCategory).map(([category, data]) => ({
-        category,
+      byBorrowerType: Object.entries(byBorrowerType).map(([type, data]) => ({
+        type,
         ...data,
         amount: data.amount.toFixed(2),
         balance: data.balance.toFixed(2),

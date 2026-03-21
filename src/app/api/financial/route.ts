@@ -20,7 +20,13 @@ export async function GET(_request: NextRequest) {
         dueDate: { gte: now, lte: thirtyDaysFromNow },
       },
       include: {
-        operation: { select: { code: true, projectName: true } },
+        operation: {
+          select: {
+            code: true,
+            projectName: true,
+            borrower: { select: { name: true, type: true } },
+          },
+        },
       },
       orderBy: { dueDate: "asc" },
     });
@@ -31,7 +37,13 @@ export async function GET(_request: NextRequest) {
         status: "LATE",
       },
       include: {
-        operation: { select: { code: true, projectName: true } },
+        operation: {
+          select: {
+            code: true,
+            projectName: true,
+            borrower: { select: { name: true, type: true } },
+          },
+        },
       },
       orderBy: { dueDate: "asc" },
     });
@@ -123,6 +135,8 @@ export async function GET(_request: NextRequest) {
         id: p.id,
         operationCode: p.operation.code,
         operationName: p.operation.projectName,
+        borrowerName: p.operation.borrower.name,
+        borrowerType: p.operation.borrower.type,
         type: p.type,
         amount: p.amount.toString(),
         dueDate: p.dueDate.toISOString(),
@@ -132,6 +146,8 @@ export async function GET(_request: NextRequest) {
         id: p.id,
         operationCode: p.operation.code,
         operationName: p.operation.projectName,
+        borrowerName: p.operation.borrower.name,
+        borrowerType: p.operation.borrower.type,
         type: p.type,
         amount: p.amount.toString(),
         dueDate: p.dueDate.toISOString(),

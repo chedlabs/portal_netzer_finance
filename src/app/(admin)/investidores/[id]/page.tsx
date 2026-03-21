@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Church, GraduationCap } from "lucide-react";
 import { StatusBadge } from "@/components/financial/status-badge";
-import { RatingBadge } from "@/components/financial/rating-badge";
 import { formatCurrency, formatPercentage, formatDate, formatCpfCnpj } from "@/lib/utils";
 
 interface InvestorDetail {
@@ -36,10 +35,11 @@ interface InvestorDetail {
       id: string;
       code: string;
       projectName: string;
-      category: string;
+      borrowerName: string;
+      borrowerType: "IGREJA" | "ESCOLA";
       status: string;
-      rating: string;
       annualRate: string;
+      guaranteeRatio: number;
     };
   }>;
   documents: Array<{
@@ -91,7 +91,7 @@ export default function InvestorDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex h-64 items-center justify-center text-zinc-500">
+      <div className="flex h-64 items-center justify-center text-muted-foreground">
         Carregando...
       </div>
     );
@@ -99,13 +99,13 @@ export default function InvestorDetailPage() {
 
   if (!investor) {
     return (
-      <div className="flex h-64 items-center justify-center text-zinc-500">
+      <div className="flex h-64 items-center justify-center text-muted-foreground">
         Investidor não encontrado.
       </div>
     );
   }
 
-  const cardClass = "bg-zinc-900/40 backdrop-blur rounded-2xl border border-zinc-800/30 p-6";
+  const cardClass = "bg-card backdrop-blur rounded-2xl border border-border p-6";
 
   const totalInvested = investor.investments.reduce(
     (sum, inv) => sum + parseFloat(inv.amount),
@@ -122,18 +122,18 @@ export default function InvestorDetailPage() {
       <div className="flex items-center gap-4">
         <button
           onClick={() => router.push("/investidores")}
-          className="rounded-lg border border-zinc-800 p-2 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
+          className="rounded-lg border border-border p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
         </button>
         <div className="flex-1">
           <div className="flex items-center gap-3">
-            <h2 className="font-heading text-2xl font-bold text-zinc-100">
+            <h2 className="font-heading text-2xl font-bold text-foreground">
               {investor.profile.name}
             </h2>
             <StatusBadge status={investor.kycStatus} />
           </div>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             {formatCpfCnpj(investor.cpfCnpj)} &middot; {investor.profile.email}
           </p>
         </div>
@@ -142,27 +142,27 @@ export default function InvestorDetailPage() {
       {/* Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className={cardClass}>
-          <p className="text-xs text-zinc-500">Total Investido</p>
-          <p className="mt-1 font-heading text-xl font-bold text-zinc-100">
+          <p className="text-xs text-muted-foreground">Total Investido</p>
+          <p className="mt-1 font-heading text-xl font-bold text-foreground">
             {formatCurrency(totalInvested)}
           </p>
         </div>
         <div className={cardClass}>
-          <p className="text-xs text-zinc-500">Saldo Atual</p>
-          <p className="mt-1 font-heading text-xl font-bold text-zinc-100">
+          <p className="text-xs text-muted-foreground">Saldo Atual</p>
+          <p className="mt-1 font-heading text-xl font-bold text-foreground">
             {formatCurrency(totalBalance)}
           </p>
         </div>
         <div className={cardClass}>
-          <p className="text-xs text-zinc-500">Perfil</p>
-          <p className="mt-1 font-heading text-xl font-bold text-zinc-100">
+          <p className="text-xs text-muted-foreground">Perfil</p>
+          <p className="mt-1 font-heading text-xl font-bold text-foreground">
             {PROFILE_LABELS[investor.investorProfile] ?? investor.investorProfile}
           </p>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 overflow-x-auto border-b border-zinc-800/50">
+      <div className="flex gap-1 overflow-x-auto border-b border-border">
         {TABS.map((tab) => (
           <button
             key={tab.key}
@@ -170,7 +170,7 @@ export default function InvestorDetailPage() {
             className={`whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition-colors ${
               activeTab === tab.key
                 ? "border-emerald-500 text-emerald-400"
-                : "border-transparent text-zinc-500 hover:text-zinc-300"
+                : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
             {tab.label}
@@ -181,19 +181,19 @@ export default function InvestorDetailPage() {
       {/* Tab Content */}
       {activeTab === "portfolio" && (
         <div className={cardClass}>
-          <h3 className="mb-4 font-heading text-lg font-semibold text-zinc-100">
+          <h3 className="mb-4 font-heading text-lg font-semibold text-foreground">
             Investimentos ({investor.investments.length})
           </h3>
           {investor.investments.length === 0 ? (
-            <p className="text-sm text-zinc-500">Nenhum investimento encontrado.</p>
+            <p className="text-sm text-muted-foreground">Nenhum investimento encontrado.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[700px] text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-800/50 text-left text-zinc-400">
+                  <tr className="border-b border-border text-left text-muted-foreground">
                     <th className="px-3 py-2 font-medium">Operação</th>
-                    <th className="px-3 py-2 font-medium">Categoria</th>
-                    <th className="px-3 py-2 font-medium">Rating</th>
+                    <th className="px-3 py-2 font-medium">Tomador</th>
+                    <th className="px-3 py-2 font-medium">Garantia</th>
                     <th className="px-3 py-2 font-medium">Valor</th>
                     <th className="px-3 py-2 font-medium">Taxa</th>
                     <th className="px-3 py-2 font-medium">Saldo</th>
@@ -205,34 +205,47 @@ export default function InvestorDetailPage() {
                   {investor.investments.map((inv) => (
                     <tr
                       key={inv.id}
-                      className="cursor-pointer border-b border-zinc-800/20 transition-colors hover:bg-zinc-800/30"
+                      className="cursor-pointer border-b border-border/20 transition-colors hover:bg-muted/30"
                       onClick={() => router.push(`/carteira/${inv.operation.id}`)}
                     >
                       <td className="px-3 py-2">
-                        <p className="text-zinc-200">{inv.operation.code}</p>
-                        <p className="text-xs text-zinc-500">
+                        <p className="text-foreground">{inv.operation.code}</p>
+                        <p className="text-xs text-muted-foreground">
                           {inv.operation.projectName}
                         </p>
                       </td>
-                      <td className="px-3 py-2 text-zinc-400">
-                        {inv.operation.category}
+                      <td className="px-3 py-2">
+                        <div className="flex items-center gap-2">
+                          {inv.operation.borrowerType === "IGREJA" ? (
+                            <Church className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+                          ) : (
+                            <GraduationCap className="h-3.5 w-3.5 text-blue-400 shrink-0" />
+                          )}
+                          <span className="text-foreground text-xs">{inv.operation.borrowerName}</span>
+                        </div>
                       </td>
                       <td className="px-3 py-2">
-                        <RatingBadge grade={inv.operation.rating} />
+                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
+                          parseFloat(String(inv.operation.guaranteeRatio ?? 0)) >= 5 ? "bg-emerald-500/10 text-emerald-400" :
+                          parseFloat(String(inv.operation.guaranteeRatio ?? 0)) >= 3 ? "bg-blue-500/10 text-blue-400" :
+                          "bg-yellow-500/10 text-yellow-400"
+                        }`}>
+                          {parseFloat(String(inv.operation.guaranteeRatio ?? 0)).toFixed(1)}x
+                        </span>
                       </td>
-                      <td className="px-3 py-2 text-zinc-200">
+                      <td className="px-3 py-2 text-foreground">
                         {formatCurrency(inv.amount)}
                       </td>
-                      <td className="px-3 py-2 text-zinc-200">
+                      <td className="px-3 py-2 text-foreground">
                         {formatPercentage(inv.personalRate)}
                       </td>
-                      <td className="px-3 py-2 text-zinc-200">
+                      <td className="px-3 py-2 text-foreground">
                         {formatCurrency(inv.currentBalance)}
                       </td>
                       <td className="px-3 py-2">
                         <StatusBadge status={inv.status} />
                       </td>
-                      <td className="px-3 py-2 text-zinc-400">
+                      <td className="px-3 py-2 text-muted-foreground">
                         {formatDate(inv.investedAt)}
                       </td>
                     </tr>
@@ -246,10 +259,10 @@ export default function InvestorDetailPage() {
 
       {activeTab === "history" && (
         <div className={cardClass}>
-          <h3 className="mb-4 font-heading text-lg font-semibold text-zinc-100">
+          <h3 className="mb-4 font-heading text-lg font-semibold text-foreground">
             Histórico de Movimentações
           </h3>
-          <p className="text-sm text-zinc-500">
+          <p className="text-sm text-muted-foreground">
             O histórico de movimentações financeiras será exibido aqui.
           </p>
         </div>
@@ -257,16 +270,16 @@ export default function InvestorDetailPage() {
 
       {activeTab === "documents" && (
         <div className={cardClass}>
-          <h3 className="mb-4 font-heading text-lg font-semibold text-zinc-100">
+          <h3 className="mb-4 font-heading text-lg font-semibold text-foreground">
             Documentos KYC ({investor.documents.length})
           </h3>
           {investor.documents.length === 0 ? (
-            <p className="text-sm text-zinc-500">Nenhum documento enviado.</p>
+            <p className="text-sm text-muted-foreground">Nenhum documento enviado.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[400px] text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-800/50 text-left text-zinc-400">
+                  <tr className="border-b border-border text-left text-muted-foreground">
                     <th className="px-3 py-2 font-medium">Título</th>
                     <th className="px-3 py-2 font-medium">Categoria</th>
                     <th className="px-3 py-2 font-medium">Versão</th>
@@ -277,12 +290,12 @@ export default function InvestorDetailPage() {
                   {investor.documents.map((doc) => (
                     <tr
                       key={doc.id}
-                      className="border-b border-zinc-800/20 transition-colors hover:bg-zinc-800/30"
+                      className="border-b border-border/20 transition-colors hover:bg-muted/30"
                     >
-                      <td className="px-3 py-2 text-zinc-200">{doc.title}</td>
-                      <td className="px-3 py-2 text-zinc-400">{doc.category}</td>
-                      <td className="px-3 py-2 text-zinc-400">v{doc.version}</td>
-                      <td className="px-3 py-2 text-zinc-400">
+                      <td className="px-3 py-2 text-foreground">{doc.title}</td>
+                      <td className="px-3 py-2 text-muted-foreground">{doc.category}</td>
+                      <td className="px-3 py-2 text-muted-foreground">v{doc.version}</td>
+                      <td className="px-3 py-2 text-muted-foreground">
                         {formatDate(doc.createdAt)}
                       </td>
                     </tr>

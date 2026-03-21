@@ -57,7 +57,15 @@ export async function GET(request: NextRequest) {
           profile: { select: { name: true, email: true } },
           investments: {
             include: {
-              operation: { select: { code: true, projectName: true, category: true } },
+              operation: {
+                select: {
+                  code: true,
+                  projectName: true,
+                  guaranteeType: true,
+                  guaranteeRatio: true,
+                  borrower: { select: { name: true, type: true, state: true } },
+                },
+              },
               financialMovements: {
                 orderBy: { dueDate: "asc" },
               },
@@ -99,10 +107,16 @@ export async function GET(request: NextRequest) {
         investments: investor.investments.map((inv) => ({
           operationCode: inv.operation.code,
           operationName: inv.operation.projectName,
-          category: inv.operation.category,
+          borrowerName: inv.operation.borrower.name,
+          borrowerType: inv.operation.borrower.type,
+          borrowerState: inv.operation.borrower.state,
+          guaranteeType: inv.operation.guaranteeType,
+          guaranteeRatio: inv.operation.guaranteeRatio?.toString() ?? null,
           amount: inv.amount.toString(),
+          debentures: inv.debentures,
           personalRate: inv.personalRate.toString(),
           currentBalance: inv.currentBalance.toString(),
+          interestPayment: inv.interestPayment,
           status: inv.status,
           investedAt: inv.investedAt.toISOString(),
           movements: inv.financialMovements.map((fm) => ({
@@ -135,9 +149,11 @@ export async function GET(request: NextRequest) {
           where: { status: { not: "SETTLED" } },
           select: {
             totalAmount: true,
-            category: true,
             rating: true,
             status: true,
+            guaranteeType: true,
+            guaranteeRatio: true,
+            borrower: { select: { name: true, type: true, state: true } },
           },
         }),
         prisma.profitabilitySnapshot.findFirst({
@@ -157,10 +173,12 @@ export async function GET(request: NextRequest) {
         0
       );
 
-      const categoryBreakdown: Record<string, number> = {};
+      // Borrower type breakdown (replaces category)
+      const borrowerTypeBreakdown: Record<string, number> = {};
       for (const op of operations) {
-        categoryBreakdown[op.category] =
-          (categoryBreakdown[op.category] ?? 0) + Number(op.totalAmount);
+        const bType = op.borrower.type;
+        borrowerTypeBreakdown[bType] =
+          (borrowerTypeBreakdown[bType] ?? 0) + Number(op.totalAmount);
       }
 
       return NextResponse.json({
@@ -171,8 +189,8 @@ export async function GET(request: NextRequest) {
           totalValue: totalPortfolio.toFixed(2),
           totalOperations: operations.length,
           totalInvestors: investors,
-          categoryBreakdown: Object.entries(categoryBreakdown).map(([cat, amount]) => ({
-            category: cat,
+          borrowerTypeBreakdown: Object.entries(borrowerTypeBreakdown).map(([type, amount]) => ({
+            type,
             amount: amount.toFixed(2),
             percentage: totalPortfolio > 0
               ? ((amount / totalPortfolio) * 100).toFixed(2)
@@ -185,6 +203,9 @@ export async function GET(request: NextRequest) {
               cdiReturn: profitability.cdiReturn.toString(),
               poupancaReturn: profitability.poupancaReturn.toString(),
               ipcaReturn: profitability.ipcaReturn.toString(),
+              defaultRate: profitability.defaultRate.toString(),
+              delinquencyRate: profitability.delinquencyRate.toString(),
+              litigationCount: profitability.litigationCount,
             }
           : null,
         monthlyPayments: {
@@ -199,37 +220,41 @@ export async function GET(request: NextRequest) {
       const operations = await prisma.operation.findMany({
         where: { status: { not: "SETTLED" } },
         select: {
-          borrower: true,
           totalAmount: true,
           rating: true,
           status: true,
-          sector: true,
-          region: true,
+          guaranteeType: true,
+          guaranteeValue: true,
+          guaranteeRatio: true,
+          guarantorAssets: true,
+          guarantorRatio: true,
+          borrower: { select: { name: true, type: true, state: true } },
         },
       });
 
       const total = operations.reduce((s, o) => s + Number(o.totalAmount), 0);
-      const defaultCount = operations.filter((o) => o.status === "DEFAULT").length;
-      const lateCount = operations.filter((o) => o.status === "LATE").length;
 
       return NextResponse.json({
         reportType: "risk_report",
         generatedAt: new Date().toISOString(),
         totalPortfolio: total.toFixed(2),
         totalOperations: operations.length,
-        defaultRate: operations.length > 0
-          ? ((defaultCount / operations.length) * 100).toFixed(2)
-          : "0.00",
+        defaultRate: "0.00",
         lateRate: operations.length > 0
-          ? ((lateCount / operations.length) * 100).toFixed(2)
+          ? ((operations.filter((o) => o.status === "LATE").length / operations.length) * 100).toFixed(2)
           : "0.00",
         operations: operations.map((o) => ({
-          borrower: o.borrower,
+          borrowerName: o.borrower.name,
+          borrowerType: o.borrower.type,
+          borrowerState: o.borrower.state,
           totalAmount: Number(o.totalAmount).toFixed(2),
           rating: o.rating,
           status: o.status,
-          sector: o.sector,
-          region: o.region,
+          guaranteeType: o.guaranteeType,
+          guaranteeValue: o.guaranteeValue ? Number(o.guaranteeValue).toFixed(2) : null,
+          guaranteeRatio: o.guaranteeRatio ? Number(o.guaranteeRatio).toFixed(2) : null,
+          guarantorAssets: o.guarantorAssets ? Number(o.guarantorAssets).toFixed(2) : null,
+          guarantorRatio: o.guarantorRatio ? Number(o.guarantorRatio).toFixed(2) : null,
         })),
       });
     }
@@ -250,7 +275,13 @@ export async function GET(request: NextRequest) {
       const movements = await prisma.financialMovement.findMany({
         where,
         include: {
-          operation: { select: { code: true, projectName: true } },
+          operation: {
+            select: {
+              code: true,
+              projectName: true,
+              borrower: { select: { name: true, type: true } },
+            },
+          },
         },
         orderBy: { dueDate: "asc" },
       });
@@ -274,6 +305,8 @@ export async function GET(request: NextRequest) {
           id: m.id,
           operationCode: m.operation.code,
           operationName: m.operation.projectName,
+          borrowerName: m.operation.borrower.name,
+          borrowerType: m.operation.borrower.type,
           type: m.type,
           amount: m.amount.toString(),
           dueDate: m.dueDate.toISOString(),
