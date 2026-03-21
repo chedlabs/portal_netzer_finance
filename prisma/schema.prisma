@@ -1,0 +1,393 @@
+// ============================================================================
+// Netzer Finance Portal - Prisma Schema
+// Database: Supabase PostgreSQL
+// ============================================================================
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ============================================================================
+// Enums
+// ============================================================================
+
+enum Role {
+  ADMIN_MASTER
+  DIRECTOR
+  OPERATIONS
+  INVESTOR
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum AccessAction {
+  LOGIN
+  LOGOUT
+  FAILED_LOGIN
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+enum InvestorProfile {
+  CONSERVATIVE
+  MODERATE
+  AGGRESSIVE
+}
+
+enum KycStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+enum OperationCategory {
+  CRI
+  CRA
+  DEBENTURE
+  CCB
+  FIDC
+}
+
+enum OperationStatus {
+  FUNDRAISING
+  ACTIVE
+  LATE
+  DEFAULT
+  SETTLED
+}
+
+enum RatingGrade {
+  AAA
+  AA
+  A
+  BBB
+  BB
+  B
+}
+
+enum InvestmentStatus {
+  ACTIVE
+  SETTLED
+  CANCELLED
+}
+
+enum ContractType {
+  SUBSCRIPTION
+  GUARANTEE
+  ASSIGNMENT
+  ADDENDUM
+}
+
+enum ContractStatus {
+  DRAFT
+  PENDING_SIGNATURE
+  SIGNED
+  CANCELLED
+}
+
+enum DocumentCategory {
+  KYC
+  REPORT
+  INSTITUTIONAL
+  PROJECT
+  STATEMENT
+}
+
+enum MovementType {
+  DEPOSIT
+  INTEREST
+  AMORTIZATION
+  SETTLEMENT
+  FEE
+}
+
+enum MovementStatus {
+  PENDING
+  PAID
+  LATE
+  CANCELLED
+}
+
+enum NotificationType {
+  PAYMENT
+  CONTRACT
+  DOCUMENT
+  ALERT
+  SYSTEM
+}
+
+// ============================================================================
+// Models
+// ============================================================================
+
+/// Profile linked to Supabase auth.users
+model Profile {
+  id        String     @id @default(dbgenerated("gen_random_uuid()"))
+  email     String     @unique
+  name      String
+  role      Role
+  status    UserStatus @default(ACTIVE)
+  phone     String?
+  avatarUrl String?    @map("avatar_url")
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  accessLogs    AccessLog[]
+  auditLogs     AuditLog[]
+  investor      Investor?
+  ratingReviews RatingHistory[]
+  documents     Document[]
+  notifications Notification[]
+
+  @@map("profiles")
+}
+
+/// Tracks user access events
+model AccessLog {
+  id        String       @id @default(dbgenerated("gen_random_uuid()"))
+  userId    String       @map("user_id")
+  action    AccessAction
+  ipAddress String?      @map("ip_address")
+  userAgent String?      @map("user_agent")
+  createdAt DateTime     @default(now()) @map("created_at")
+
+  user Profile @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("access_logs")
+}
+
+/// Audit trail for entity changes
+model AuditLog {
+  id         String      @id @default(dbgenerated("gen_random_uuid()"))
+  userId     String      @map("user_id")
+  entityType String      @map("entity_type")
+  entityId   String      @map("entity_id")
+  action     AuditAction
+  changes    Json
+  createdAt  DateTime    @default(now()) @map("created_at")
+
+  user Profile @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+/// Investor details, 1:1 with Profile
+model Investor {
+  id              String          @id @default(dbgenerated("gen_random_uuid()"))
+  profileId       String          @unique @map("profile_id")
+  cpfCnpj         String          @unique @map("cpf_cnpj")
+  investorProfile InvestorProfile @map("investor_profile")
+  bankName        String          @map("bank_name")
+  bankAgency      String          @map("bank_agency")
+  bankAccount     String          @map("bank_account")
+  kycStatus       KycStatus       @default(PENDING) @map("kyc_status")
+  leadOrigin      String?         @map("lead_origin")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  profile     Profile      @relation(fields: [profileId], references: [id])
+  investments Investment[]
+  documents   Document[]
+
+  @@index([kycStatus])
+  @@map("investors")
+}
+
+/// Core business entity representing a financial operation
+model Operation {
+  id              String            @id @default(dbgenerated("gen_random_uuid()"))
+  code            String            @unique
+  projectName     String            @map("project_name")
+  category        OperationCategory
+  borrower        String
+  borrowerCnpj    String            @map("borrower_cnpj")
+  totalAmount     Decimal           @map("total_amount") @db.Decimal(18, 2)
+  fundedAmount    Decimal           @map("funded_amount") @db.Decimal(18, 2)
+  availableAmount Decimal           @map("available_amount") @db.Decimal(18, 2)
+  annualRate      Decimal           @map("annual_rate") @db.Decimal(5, 2)
+  termMonths      Int               @map("term_months")
+  startDate       DateTime          @map("start_date")
+  endDate         DateTime          @map("end_date")
+  status          OperationStatus   @default(FUNDRAISING)
+  rating          RatingGrade
+  sector          String?
+  region          String?
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+
+  investments        Investment[]
+  contracts          Contract[]
+  documents          Document[]
+  financialMovements FinancialMovement[]
+  ratingHistory      RatingHistory[]
+
+  @@index([status])
+  @@index([category])
+  @@index([startDate, endDate])
+  @@map("operations")
+}
+
+/// History of rating changes for an operation
+model RatingHistory {
+  id            String       @id @default(dbgenerated("gen_random_uuid()"))
+  operationId   String       @map("operation_id")
+  previousGrade RatingGrade? @map("previous_grade")
+  newGrade      RatingGrade  @map("new_grade")
+  reason        String
+  reviewedById  String       @map("reviewed_by_id")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  operation  Operation @relation(fields: [operationId], references: [id])
+  reviewedBy Profile   @relation(fields: [reviewedById], references: [id])
+
+  @@index([operationId])
+  @@index([reviewedById])
+  @@map("rating_history")
+}
+
+/// Link between an Investor and an Operation
+model Investment {
+  id             String           @id @default(dbgenerated("gen_random_uuid()"))
+  investorId     String           @map("investor_id")
+  operationId    String           @map("operation_id")
+  amount         Decimal          @db.Decimal(18, 2)
+  personalRate   Decimal          @map("personal_rate") @db.Decimal(5, 2)
+  currentBalance Decimal          @map("current_balance") @db.Decimal(18, 2)
+  status         InvestmentStatus @default(ACTIVE)
+  investedAt     DateTime         @map("invested_at")
+  settledAt      DateTime?        @map("settled_at")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  investor           Investor            @relation(fields: [investorId], references: [id])
+  operation          Operation           @relation(fields: [operationId], references: [id])
+  contracts          Contract[]
+  financialMovements FinancialMovement[]
+
+  @@unique([investorId, operationId])
+  @@index([investorId])
+  @@index([operationId])
+  @@index([status])
+  @@map("investments")
+}
+
+/// Contracts associated with operations and optionally investments
+model Contract {
+  id           String         @id @default(dbgenerated("gen_random_uuid()"))
+  operationId  String         @map("operation_id")
+  investmentId String?        @map("investment_id")
+  title        String
+  type         ContractType
+  status       ContractStatus @default(DRAFT)
+  storagePath  String         @map("storage_path")
+  signedAt     DateTime?      @map("signed_at")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  operation  Operation   @relation(fields: [operationId], references: [id])
+  investment Investment? @relation(fields: [investmentId], references: [id])
+
+  @@index([operationId])
+  @@index([investmentId])
+  @@index([status])
+  @@map("contracts")
+}
+
+/// Documents stored in Supabase Storage
+model Document {
+  id           String           @id @default(dbgenerated("gen_random_uuid()"))
+  title        String
+  category     DocumentCategory
+  storagePath  String           @map("storage_path")
+  version      Int              @default(1)
+  operationId  String?          @map("operation_id")
+  investorId   String?          @map("investor_id")
+  uploadedById String           @map("uploaded_by_id")
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
+
+  operation  Operation? @relation(fields: [operationId], references: [id])
+  investor   Investor?  @relation(fields: [investorId], references: [id])
+  uploadedBy Profile    @relation(fields: [uploadedById], references: [id])
+
+  @@index([operationId])
+  @@index([investorId])
+  @@index([uploadedById])
+  @@index([category])
+  @@map("documents")
+}
+
+/// Financial movements (payments, interest, amortizations, etc.)
+model FinancialMovement {
+  id           String         @id @default(dbgenerated("gen_random_uuid()"))
+  operationId  String         @map("operation_id")
+  investmentId String?        @map("investment_id")
+  type         MovementType
+  amount       Decimal        @db.Decimal(18, 2)
+  dueDate      DateTime       @map("due_date")
+  paidDate     DateTime?      @map("paid_date")
+  status       MovementStatus @default(PENDING)
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  operation  Operation   @relation(fields: [operationId], references: [id])
+  investment Investment? @relation(fields: [investmentId], references: [id])
+
+  @@index([operationId])
+  @@index([investmentId])
+  @@index([dueDate])
+  @@index([status])
+  @@map("financial_movements")
+}
+
+/// Monthly profitability snapshot for benchmark comparisons
+model ProfitabilitySnapshot {
+  id              String   @id @default(dbgenerated("gen_random_uuid()"))
+  referenceMonth  DateTime @unique @map("reference_month")
+  netzerReturn    Decimal  @map("netzer_return") @db.Decimal(8, 4)
+  cdiReturn       Decimal  @map("cdi_return") @db.Decimal(8, 4)
+  poupancaReturn  Decimal  @map("poupanca_return") @db.Decimal(8, 4)
+  ipcaReturn      Decimal  @map("ipca_return") @db.Decimal(8, 4)
+  portfolioValue  Decimal  @map("portfolio_value") @db.Decimal(18, 2)
+  totalInvestors  Int      @map("total_investors")
+  totalOperations Int      @map("total_operations")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("profitability_snapshots")
+}
+
+/// User notifications
+model Notification {
+  id        String           @id @default(dbgenerated("gen_random_uuid()"))
+  userId    String           @map("user_id")
+  title     String
+  message   String
+  type      NotificationType
+  isRead    Boolean          @default(false) @map("is_read")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user Profile @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([userId, isRead])
+  @@index([createdAt])
+  @@map("notifications")
+}
