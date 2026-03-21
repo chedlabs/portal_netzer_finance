@@ -119,13 +119,13 @@ function UserBlock({ user }: { user: UserProfile }) {
 
 function LogoBlock({ className }: { className?: string }) {
   return (
-    <div className={cn("px-5 py-6", className)}>
+    <div className={cn("px-4 pt-5 pb-3", className)}>
       <Image
         src="/logo_netzer_escrito.png"
         alt="Netzer Finance"
-        width={200}
-        height={50}
-        className="h-14 w-auto dark:brightness-100 brightness-0"
+        width={380}
+        height={100}
+        className="h-7 w-auto dark:brightness-100 brightness-0"
         priority
       />
     </div>

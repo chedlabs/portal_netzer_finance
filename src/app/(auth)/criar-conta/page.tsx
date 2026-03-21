@@ -26,7 +26,7 @@ export default function CriarContaPage() {
 
             {/* Hero text */}
             <div className="space-y-6">
-              <h2 className="font-heading text-5xl font-bold leading-tight text-white">
+              <h2 className="font-heading text-5xl font-bold leading-tight text-foreground">
                 Junte-se a{" "}
                 <span className="text-[#02e55c]">Revolução Financeira</span>
               </h2>
@@ -45,7 +45,7 @@ export default function CriarContaPage() {
                 <div className="h-9 w-9 rounded-full border-2 border-border bg-muted-foreground/60" />
               </div>
               <span className="text-sm text-muted-foreground">
-                <span className="font-semibold text-white">+2,400</span>{" "}
+                <span className="font-semibold text-foreground">+2,400</span>{" "}
                 investidores já confiam na Netzer
               </span>
             </div>
@@ -62,7 +62,7 @@ export default function CriarContaPage() {
 
             {/* Title */}
             <div className="mb-10">
-              <h2 className="font-heading text-3xl font-bold text-white">
+              <h2 className="font-heading text-3xl font-bold text-foreground">
                 Criar sua conta
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">

@@ -46,13 +46,13 @@ export function AdminSidebar() {
       )}
     >
       {/* Brand */}
-      <div className="px-5 py-6">
+      <div className="px-4 pt-5 pb-3">
         <Image
           src="/logo_netzer_escrito.png"
           alt="Netzer Finance"
-          width={200}
-          height={50}
-          className="h-14 w-auto dark:brightness-100 brightness-0"
+          width={380}
+          height={100}
+          className="h-7 w-auto dark:brightness-100 brightness-0"
           priority
         />
       </div>

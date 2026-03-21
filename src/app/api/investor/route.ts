@@ -117,7 +117,7 @@ export async function GET() {
       }
     }
 
-    const investments = profile.investor.investments;
+    const investments = profile.investor?.investments ?? [];
 
     // Calculate totals
     const totalInvested = investments.reduce(
@@ -164,7 +164,7 @@ export async function GET() {
         avatarUrl: profile.avatarUrl,
         role: profile.role,
       },
-      investor: {
+      investor: profile.investor ? {
         id: profile.investor.id,
         cpfCnpj: profile.investor.cpfCnpj,
         investorProfile: profile.investor.investorProfile,
@@ -172,7 +172,7 @@ export async function GET() {
         bankName: profile.investor.bankName,
         bankAgency: profile.investor.bankAgency,
         bankAccount: profile.investor.bankAccount,
-      },
+      } : null,
       kpis: {
         totalInvested: totalInvested.toFixed(2),
         currentBalance: currentBalance.toFixed(2),

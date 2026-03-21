@@ -1,3 +1,23 @@
+"use client";
+
+import { useTheme } from "next-themes";
+import { Sun, Moon } from "lucide-react";
+
+function ThemeToggle() {
+  const { theme, setTheme } = useTheme();
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+      className="fixed top-4 right-4 z-50 p-2.5 rounded-xl border border-border bg-card/80 text-muted-foreground hover:text-foreground hover:bg-muted/40 backdrop-blur-xl transition-colors"
+      aria-label="Alternar tema"
+    >
+      <Sun className="h-5 w-5 hidden dark:block" />
+      <Moon className="h-5 w-5 block dark:hidden" />
+    </button>
+  );
+}
+
 export default function AuthLayout({
   children,
 }: {
@@ -5,6 +25,8 @@ export default function AuthLayout({
 }) {
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-card">
+      <ThemeToggle />
+
       {/* Kinetic grid overlay */}
       <div
         className="pointer-events-none fixed inset-0 z-0"

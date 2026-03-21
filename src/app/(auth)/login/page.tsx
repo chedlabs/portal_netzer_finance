@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LoginForm } from "./login-form";
 import Link from "next/link";
+import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "Login | Netzer Finance",
@@ -16,17 +17,19 @@ export default function LoginPage() {
           <div className="hidden flex-col justify-between p-12 lg:flex">
             {/* Brand */}
             <div>
-              <h1 className="font-heading text-3xl font-bold text-[#02e55c]">
-                Netzer
-              </h1>
-              <p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">
-                Kinetic Finance
-              </p>
+              <Image
+                src="/logo_netzer_escrito.png"
+                alt="Netzer Finance"
+                width={380}
+                height={100}
+                className="h-10 w-auto dark:brightness-100 brightness-0"
+                priority
+              />
             </div>
 
             {/* Hero text */}
             <div className="space-y-6">
-              <h2 className="font-heading text-5xl font-bold leading-tight text-white">
+              <h2 className="font-heading text-5xl font-bold leading-tight text-foreground">
                 Transforme sua{" "}
                 <span className="text-[#02e55c]">Energia Financeira</span> em
                 Momentum.
@@ -45,7 +48,7 @@ export default function LoginPage() {
                 <div className="h-9 w-9 rounded-full border-2 border-border bg-muted-foreground/60" />
               </div>
               <span className="text-sm text-muted-foreground">
-                <span className="font-semibold text-white">+2,400</span>{" "}
+                <span className="font-semibold text-foreground">+2,400</span>{" "}
                 investidores ativos hoje
               </span>
             </div>
@@ -54,15 +57,20 @@ export default function LoginPage() {
           {/* Right side - Login Form */}
           <div className="flex flex-col justify-center px-6 py-10 sm:px-10 lg:border-l lg:border-border lg:px-14">
             {/* Mobile logo (hidden on desktop) */}
-            <div className="mb-10 text-center lg:hidden">
-              <h1 className="font-heading text-3xl font-bold text-[#02e55c]">
-                Netzer
-              </h1>
+            <div className="mb-10 flex justify-center lg:hidden">
+              <Image
+                src="/logo_netzer_escrito.png"
+                alt="Netzer Finance"
+                width={380}
+                height={100}
+                className="h-10 w-auto dark:brightness-100 brightness-0"
+                priority
+              />
             </div>
 
             {/* Title */}
             <div className="mb-10">
-              <h2 className="font-heading text-3xl font-bold text-white">
+              <h2 className="font-heading text-3xl font-bold text-foreground">
                 Bem-vindo de volta
               </h2>
               <p className="mt-2 text-sm text-muted-foreground">
